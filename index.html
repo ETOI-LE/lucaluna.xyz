@@ -94,9 +94,10 @@
           <div class="about-body reveal" data-delay="1">
             <p>I build in Minecraft and hunt bugs. I mostly play on 2b2t and with friends.</p>
             <p>Longevity is the biggest base I&rsquo;ve built in creative mode. All the pictures of it on this site are rendered from its schematic.</p>
-            <dl class="now">
+            <!-- data-discord: your Discord user ID, for the live song and game through Lanyard (see README). Empty = off. -->
+            <dl class="now" data-discord="">
               <div><dt>Building</dt><dd><a href="#provincia">Provincia Mega Base</a></dd></div>
-              <!-- Spotify, through ListenBrainz (free): put your ListenBrainz username in data-listenbrainz (see README). Until then this row stays hidden. -->
+              <!-- Spotify: live through Lanyard when data-discord is set, and "Last played" through ListenBrainz (free). -->
               <div class="np is-loading" id="np" data-listenbrainz="ETOI_LE">
                 <dt><span class="np-head"><span class="np-label">Listening to</span><span class="np-bars" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="np-when"></span></dt>
                 <dd>
@@ -104,6 +105,16 @@
                     <span class="np-art"><img alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer"></span>
                     <span class="np-text"><span class="np-title"></span><span class="np-artist"></span></span>
                   </a>
+                </dd>
+              </div>
+              <!-- The game Discord shows you playing, through Lanyard. Hidden while there's nothing to show. -->
+              <div class="np gp is-loading" id="game" hidden>
+                <dt><span class="np-head"><span class="np-label">Playing</span><span class="gp-dot" aria-hidden="true"></span></span><span class="np-when"></span></dt>
+                <dd>
+                  <span class="np-track">
+                    <span class="np-art"><img alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer"><svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7.5h9.6a4.8 4.8 0 0 1 4.6 6.2l-.9 3.1a2.5 2.5 0 0 1-4.3 1L14.4 15.5H9.6l-1.8 2.3a2.5 2.5 0 0 1-4.3-1l-.9-3.1a4.8 4.8 0 0 1 4.6-6.2Z"/><path d="M7.5 10v3.4M5.8 11.7h3.4"/><circle cx="15.6" cy="11" r=".9"/><circle cx="17.6" cy="13" r=".9"/></svg></span>
+                    <span class="np-text"><span class="np-title"></span><span class="np-artist"></span></span>
+                  </span>
                 </dd>
               </div>
             </dl>

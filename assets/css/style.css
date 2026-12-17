@@ -513,10 +513,22 @@ html[data-mode="night"] .caption-time[data-when="night"] { display: inline; }
 .np-text { display: grid; min-width: 0; }
 .np-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; transition: color 0.3s ease; }
 .np-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.np-track:hover .np-title { color: var(--accent); }
+a.np-track:hover .np-title { color: var(--accent); }
 .np-artist { margin-top: 3px; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-2); transition: color var(--mode-dur) var(--ease-in-out); }
 .np-when { opacity: 0.75; }
 .np-when:empty { display: none; }
+.now > [hidden] { display: none; }
+.np-artist:empty { display: none; }
+
+/* game row: a pulsing dot while playing, a gamepad when there's no picture */
+.gp-dot { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: gp-pulse 2s ease-out infinite; transition: background-color var(--mode-dur) var(--ease-in-out); }
+.gp.is-playing .gp-dot { display: inline-block; }
+@keyframes gp-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+.gp-icon { display: none; position: absolute; inset: 11px; width: 26px; height: 26px; fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--mode-dur) var(--ease-in-out); }
+.gp-icon circle { fill: var(--ink-2); stroke: none; }
+.gp.no-art .gp-icon { display: block; }
+.gp.no-art .np-art::after { content: none; }
+@media (prefers-reduced-motion: reduce) { .gp-dot { animation: none; } }
 
 /* map coordinates under the cursor */
 .map-xy {

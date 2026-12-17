@@ -1,0 +1,12 @@
+// The "last game" helper for lucaluna.xyz. Deploy from this folder with: npx wrangler deploy
+// Then store the Lanyard API key yourself with: npx wrangler secret put LANYARD_KEY
+{
+  "name": "lucaluna-last-game",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  // No web address at all: it only runs on the schedule.
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "DISCORD_ID": "" }
+}

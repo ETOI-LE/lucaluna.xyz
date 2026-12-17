@@ -11,6 +11,7 @@ assets/js/skins.js      the 3D skin viewer in the Accounts section
 assets/img/             renders of Longevity (WebP)
 assets/skins/           the account skins and capes (PNG, straight from Mojang)
 tools/update_skins.py   refreshes those skins (see below)
+tools/lanyard-last-game/  the helper behind "Last game" (see "Playing")
 CNAME                   tells GitHub Pages which domain to serve
 .nojekyll               tells GitHub Pages to serve the files as they are
 ```
@@ -45,26 +46,53 @@ the temple drawing (`<figure class="temple">`) is the bit to swap for an image.
 
 ## Listening to (Spotify)
 
-Spotify only tells apps you've signed in to what you're playing, so a plain website can't ask it
-directly. ListenBrainz (free, run by the non-profit MetaBrainz) can record your Spotify listening,
-and anyone can read that through its API without a key, so the page asks ListenBrainz.
+The song comes from two places:
 
-1. Make an account at listenbrainz.org and verify your email (it won't connect services until you do).
-2. Go to Settings, then Connect services, and under Spotify pick "Record listening history".
-   That part doesn't need Spotify Premium.
-3. In `index.html`, the `id="np"` row has your ListenBrainz username in it:
-   `data-listenbrainz="ETOI_LE"`. Change it there if the username ever changes.
+- **Lanyard** (free) mirrors your Discord status, including the Spotify song Discord shows, and
+  pushes every change to the page straight away. Set it up as in "Discord status" below.
+- **ListenBrainz** (free, run by the non-profit MetaBrainz) keeps your Spotify history, which is
+  where "Last played" comes from when nothing is playing. Make an account at listenbrainz.org,
+  verify your email, then Settings, Connect services, Spotify, "Record listening history" (no
+  Premium needed). The `id="np"` row in `index.html` has the username: `data-listenbrainz="ETOI_LE"`.
 
-While a song is playing the row says "Listening to" with little moving bars; otherwise "Last played"
-and how long ago. ListenBrainz checks Spotify every so often rather than instantly, so a new song can
-take a little while to show. Clicking the song opens it on Spotify. Until a username is filled in,
-the row stays hidden.
+While a song plays the row says "Listening to" with little moving bars; otherwise "Last played" and
+how long ago. Clicking the song opens it on Spotify. Without Lanyard, songs still show, but
+ListenBrainz only checks Spotify every so often, so they can be a few minutes late.
 
-Your listens on ListenBrainz are public (anyone can see them on your profile there), the same as
-what this row shows.
+Your listens on ListenBrainz are public (anyone can see them on your profile there).
 
 Last.fm doesn't work for this any more: since 1 December 2026 a new Last.fm API key, and reading
 recent tracks, need Last.fm Pro.
+
+## Discord status (Lanyard)
+
+1. Join Lanyard's Discord server: https://discord.gg/UrXF2cfJ7F (Lanyard only watches members).
+2. In Discord, turn on Developer Mode (User Settings, then Advanced; some versions call the page
+   Developer), then right-click your name and Copy User ID. It's 17 to 19 digits.
+3. Put it in `index.html` on the list in the About section: `<dl class="now" data-discord="...">`.
+
+For the song, Spotify has to be connected in Discord and shown on your profile. For the game,
+Discord has to be sharing your detected activities.
+
+Lanyard's data is public: anyone with your user ID can read your Discord status (online, idle and so
+on) and everything Discord shows you doing, including any extra details a game or mod adds. The page
+itself only shows the song and the game's name.
+
+## Playing (games)
+
+While Discord shows you playing something, the row says "Playing", the game and for how long.
+Lanyard only knows what you're doing right now, so "Last game" (shown after you stop) needs a small
+helper that notices when you stop and saves it in your Lanyard KV, a little public key-value store
+Lanyard gives every user. The helper is `tools/lanyard-last-game/`, a Cloudflare Worker that runs
+once a minute (free plan; it has no web address, so it doesn't touch the domain).
+
+1. Get a Lanyard API key: send `/apikey` to the Lanyard bot in its server. Keep it private.
+2. Put your Discord user ID in `tools/lanyard-last-game/wrangler.jsonc` (`DISCORD_ID`).
+3. From that folder: `npx wrangler login`, `npx wrangler deploy`, then
+   `npx wrangler secret put LANYARD_KEY` and paste the key when asked.
+
+It saves `last_game`, `last_game_icon` and `last_game_end`, and only writes when the game changes or
+stops. Without it, the row is simply hidden when you're not playing.
 
 ## Skins
 

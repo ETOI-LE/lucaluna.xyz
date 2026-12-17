@@ -560,51 +560,120 @@
     new IntersectionObserver(([en]) => (en.isIntersecting ? start() : stop()), { rootMargin: '200px 0px' }).observe(live);
   }
 
-  /* --------------------------------- listening to (Spotify, via ListenBrainz) */
+  /* ------------------------------- listening to and playing (Lanyard, ListenBrainz) */
 
-  // Spotify only tells signed-in apps what you're playing. ListenBrainz (free) records it from
-  // Spotify and has a public API, so the page asks ListenBrainz. Set data-listenbrainz on #np.
-  const np = $('#np');
-  if (np) {
-    const user = (np.dataset.listenbrainz || '').trim();
-    if (!user) np.remove();
-    else nowPlaying(np, user);
+  // Lanyard (free) mirrors a Discord presence over a WebSocket: the Spotify song and the game,
+  // the moment they change. ListenBrainz (free) keeps Spotify history, for "Last played".
+  // Set data-discord on .now to a Discord user ID, and data-listenbrainz on #np to a username.
+  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  const ago = (sec) => {
+    const min = (Date.now() / 1000 - sec) / 60;
+    if (min < 1) return 'just now';
+    if (min < 60) return rtf.format(-Math.round(min), 'minute');
+    if (min < 60 * 24) return rtf.format(-Math.round(min / 60), 'hour');
+    const days = min / 1440;
+    if (days < 30) return rtf.format(-Math.round(days), 'day');
+    if (days < 365) return rtf.format(-Math.round(days / 30.44), 'month');
+    return rtf.format(-Math.round(days / 365.25), 'year');
+  };
+
+  // Fade the old row out and the new one in, unless it's the first paint.
+  const swap = (el, first, apply) => {
+    if (first || reduceMotion) { apply(); el.classList.remove('is-loading', 'is-swapping'); return; }
+    el.classList.add('is-swapping');
+    setTimeout(() => { apply(); el.classList.remove('is-loading', 'is-swapping'); }, 380);
+  };
+
+  // Calls onPresence with each presence; with null if Lanyard has been unreachable for a minute.
+  function lanyard(id, onPresence) {
+    let ws = null;
+    let beat = 0;
+    let lost = 0;
+    let wait = 2000;
+    const open = () => {
+      try { ws = new WebSocket('wss://api.lanyard.rest/socket'); } catch (e) { return; }
+      ws.onmessage = (m) => {
+        let e;
+        try { e = JSON.parse(m.data); } catch (err) { return; }
+        if (e.op === 1) {
+          clearInterval(beat);
+          beat = setInterval(() => { if (ws.readyState === 1) ws.send('{"op":3}'); }, (e.d && e.d.heartbeat_interval) || 30000);
+          ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: id } }));
+        } else if (e.op === 0 && (e.t === 'INIT_STATE' || e.t === 'PRESENCE_UPDATE') && e.d && e.d.discord_user) {
+          clearTimeout(lost); lost = 0; wait = 2000;
+          onPresence(e.d);
+        }
+      };
+      ws.onclose = (e) => {
+        clearInterval(beat);
+        if (!lost) lost = setTimeout(() => onPresence(null), 60000);
+        // 4000+ means Lanyard refused (for example the ID isn't in its server yet): try again much later.
+        setTimeout(open, e.code >= 4000 ? 300000 : wait);
+        wait = Math.min(wait * 2, 60000);
+      };
+    };
+    open();
   }
 
-  function nowPlaying(el, user) {
-    const api = `https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}`;
+  const nowList = $('.now');
+  const discordId = nowList && /^\d{15,21}$/.test((nowList.dataset.discord || '').trim()) ? nowList.dataset.discord.trim() : '';
+  const np = $('#np');
+  const gameEl = $('#game');
+  const music = np ? musicRow(np, (np.dataset.listenbrainz || '').trim()) : null;
+  const game = gameEl && discordId ? gameRow(gameEl) : null;
+  if (gameEl && !game) gameEl.remove();
+  if (discordId && (music || game)) {
+    let started = false;
+    new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting || started) return;
+      started = true;
+      lanyard(discordId, (p) => { if (music) music.fromDiscord(p); if (game) game(p); });
+    }, { rootMargin: '400px 0px' }).observe(nowList);
+  }
+
+  function musicRow(el, user) {
+    const api = user ? `https://api.listenbrainz.org/1/user/${encodeURIComponent(user)}` : '';
+    if (!api && !discordId) { el.remove(); return null; }
     const label = $('.np-label', el);
     const when = $('.np-when', el);
     const link = $('.np-track', el);
     const img = $('.np-art img', el);
     const title = $('.np-title', el);
     const artist = $('.np-artist', el);
-    const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
     const arts = new Map();
     let shown = '';
     let playedAt = 0;
     let playing = false;
+    let discord = null; // latest Discord presence, null while unknown
+    let ended = null;   // the last song Discord showed, kept once it stops, until ListenBrainz has something newer
+    let seq = 0;
 
-    const ago = (ts) => {
-      const min = (Date.now() / 1000 - ts) / 60;
-      if (min < 1) return 'just now';
-      if (min < 60) return rtf.format(-Math.round(min), 'minute');
-      if (min < 60 * 24) return rtf.format(-Math.round(min / 60), 'hour');
-      const days = min / 1440;
-      if (days < 30) return rtf.format(-Math.round(days), 'day');
-      if (days < 365) return rtf.format(-Math.round(days / 30.44), 'month');
-      return rtf.format(-Math.round(days / 365.25), 'year');
-    };
     const paintWhen = () => { when.textContent = !playing && playedAt ? ago(playedAt) : ''; };
 
-    // Playing right now if there is one, otherwise the last song played.
-    async function latest() {
-      const now = await getJSON(`${api}/playing-now`);
-      const live = now.payload && now.payload.listens && now.payload.listens[0];
-      if (live) return { listen: live, playing: true };
+    const fromSpotify = (s) => ({
+      name: s.song || '',
+      by: (s.artist || '').split('; ').join(', '),
+      url: /^[A-Za-z0-9]{22}$/.test(s.track_id || '') ? `https://open.spotify.com/track/${s.track_id}` : '',
+      art: /^https:\/\/i\.scdn\.co\/image\/[A-Za-z0-9]+$/.test(s.album_art_url || '') ? s.album_art_url : '',
+    });
+    const fromListen = (l, live) => {
+      const meta = l.track_metadata || {};
+      const info = meta.additional_info || {};
+      const url = [info.spotify_id, info.origin_url].find((u) => /^https:\/\/open\.spotify\.com\/track\//.test(u || '')) || '';
+      return { name: meta.track_name || '', by: meta.artist_name || '', url, meta, playing: live, at: (!live && l.listened_at) || 0 };
+    };
+
+    // ListenBrainz: playing now (only when Discord can't say), else the last song played.
+    async function fromListenBrainz(askLive) {
+      if (!api) return null;
+      if (askLive) {
+        const now = await getJSON(`${api}/playing-now`);
+        const live = now.payload && now.payload.listens && now.payload.listens[0];
+        if (live) return fromListen(live, true);
+      }
       const recent = await getJSON(`${api}/listens?count=1`);
       const last = recent.payload && recent.payload.listens && recent.payload.listens[0];
-      return last ? { listen: last, playing: false } : null;
+      return last ? fromListen(last, false) : null;
     }
 
     // Cover art: Spotify's own picture when the song came from Spotify, else the Cover Art Archive.
@@ -617,58 +686,129 @@
         const art = await arts.get(spotifyUrl);
         if (art) return art;
       }
-      const m = meta.mbid_mapping;
+      const m = meta && meta.mbid_mapping;
       return m && m.caa_release_mbid && m.caa_id ? `https://coverartarchive.org/release/${m.caa_release_mbid}/${m.caa_id}-250.jpg` : '';
     }
 
-    async function update() {
-      let res;
-      try { res = await latest(); } catch (e) { res = null; }
-      if (!res) { if (!shown) el.remove(); return; }
+    async function pick() {
+      const s = discord && discord.listening_to_spotify && discord.spotify;
+      if (s) {
+        const t = fromSpotify(s);
+        ended = { ...t, playing: false, at: 0 };
+        return { ...t, playing: true };
+      }
+      if (ended && !ended.at) ended.at = Date.now() / 1000;
+      // While you're online on Discord it knows nothing is playing; otherwise ListenBrainz may.
+      let lb = null;
+      try { lb = await fromListenBrainz(!discord || discord.discord_status === 'offline'); } catch (e) { lb = null; }
+      if (ended && (!lb || (!lb.playing && lb.at < ended.at && `${lb.by}\n${lb.name}` !== `${ended.by}\n${ended.name}`))) return ended;
+      if (lb && ended && !lb.playing && lb.at >= ended.at) ended = null;
+      return lb;
+    }
 
-      const meta = res.listen.track_metadata || {};
-      const info = meta.additional_info || {};
-      playing = res.playing;
-      playedAt = res.listen.listened_at || 0;
+    async function update() {
+      const mine = ++seq;
+      const t = await pick();
+      if (mine !== seq) return;
+      if (!t) { if (!shown) el.hidden = true; return; }
+      el.hidden = false;
+      playing = t.playing;
+      playedAt = t.at;
       el.classList.toggle('is-playing', playing);
       label.textContent = playing ? 'Listening to' : 'Last played';
       paintWhen();
 
-      const name = meta.track_name || '';
-      const by = meta.artist_name || '';
-      const id = `${by}\n${name}`;
+      const id = `${t.by}\n${t.name}`;
       if (id === shown) return;
       const first = !shown;
       shown = id;
-
-      const spotifyUrl = [info.spotify_id, info.origin_url].find((u) => /^https:\/\/open\.spotify\.com\/track\//.test(u || '')) || '';
-      const art = await coverFor(meta, spotifyUrl);
+      const art = t.art !== undefined ? t.art : await coverFor(t.meta, t.url);
       if (shown !== id) return;
-
-      const apply = () => {
-        title.textContent = name;
-        artist.textContent = by;
-        link.href = spotifyUrl || `https://open.spotify.com/search/${encodeURIComponent(`${name} ${by}`)}`;
-        link.setAttribute('aria-label', `${name} by ${by}, on Spotify`);
+      swap(el, first, () => {
+        title.textContent = t.name;
+        artist.textContent = t.by;
+        link.href = t.url || `https://open.spotify.com/search/${encodeURIComponent(`${t.name} ${t.by}`)}`;
+        link.setAttribute('aria-label', `${t.name} by ${t.by}, on Spotify`);
         el.classList.toggle('no-art', !art);
         if (art) img.src = art; else img.removeAttribute('src');
-        el.classList.remove('is-loading', 'is-swapping');
-      };
-      if (first || reduceMotion) apply();
-      else { el.classList.add('is-swapping'); setTimeout(apply, 380); }
+      });
     }
 
     img.addEventListener('error', () => { el.classList.add('no-art'); });
-    update();
+    if (api) update(); else el.hidden = true;
     let timer = 0;
+    const live = () => discord && discord.listening_to_spotify;
     const start = () => {
       if (timer) return;
-      timer = setInterval(() => { if (!document.hidden) { update(); } paintWhen(); }, 30000);
+      timer = setInterval(() => { if (!document.hidden && !live() && api) update(); paintWhen(); }, 30000);
     };
     const stop = () => { clearInterval(timer); timer = 0; };
     new IntersectionObserver(([en]) => {
-      if (en.isIntersecting) { update(); start(); } else stop();
+      if (en.isIntersecting) { if (!live() && api) update(); start(); } else stop();
     }, { rootMargin: '200px 0px' }).observe(el);
+
+    return { fromDiscord(p) { discord = p; update(); } };
+  }
+
+  function gameRow(el) {
+    const label = $('.np-label', el);
+    const when = $('.np-when', el);
+    const img = $('.np-art img', el);
+    const title = $('.np-title', el);
+    let shown = '';
+    let since = 0; // ms, while playing
+    let endAt = 0; // ms, for the last game
+
+    const forHow = (ms) => {
+      const m = Math.max(1, Math.round(ms / 60000));
+      return m < 60 ? `for ${m} min` : `for ${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
+    };
+    const paint = () => { when.textContent = since ? forHow(Date.now() - since) : endAt ? ago(endAt / 1000) : ''; };
+
+    // Game pictures come from Discord's CDN; the field is set by the game, so only accept those two hosts.
+    const iconOf = (a) => {
+      const pic = (a.assets && a.assets.large_image) || '';
+      if (pic.startsWith('mp:')) {
+        try {
+          const u = new URL(`https://media.discordapp.net/${pic.slice(3)}`);
+          return u.hostname === 'media.discordapp.net' ? u.href : '';
+        } catch (e) { return ''; }
+      }
+      return /^\d+$/.test(pic) && /^\d+$/.test(a.application_id || '') ? `https://cdn.discordapp.com/app-assets/${a.application_id}/${pic}.png` : '';
+    };
+    const safeIcon = (u) => (/^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net)\/[^\s"'<>]+$/.test(u || '') ? u : '');
+
+    img.addEventListener('error', () => { el.classList.add('no-art'); });
+    setInterval(paint, 30000);
+
+    return (p) => {
+      if (!p) { el.hidden = true; shown = ''; return; }
+      const g = (p.activities || []).find((a) => a.type === 0 && a.name);
+      const kv = p.kv || {};
+      let name = '';
+      let icon = '';
+      if (g) {
+        name = g.name; icon = iconOf(g);
+        since = (g.timestamps && Number(g.timestamps.start)) || Date.now(); endAt = 0;
+      } else if (kv.last_game && Number(kv.last_game_end) > 0) {
+        name = kv.last_game; icon = safeIcon(kv.last_game_icon);
+        since = 0; endAt = Number(kv.last_game_end);
+      }
+      if (!name) { el.hidden = true; shown = ''; return; }
+      const first = el.hidden || !shown;
+      el.hidden = false;
+      el.classList.toggle('is-playing', !!g);
+      label.textContent = g ? 'Playing' : 'Last game';
+      paint();
+      const id = `${name}\n${icon}`;
+      if (id === shown) return;
+      shown = id;
+      swap(el, first, () => {
+        title.textContent = name;
+        el.classList.toggle('no-art', !icon);
+        if (icon) img.src = icon; else img.removeAttribute('src');
+      });
+    };
   }
 
   /* ---------------------------------------------------------- accounts */
