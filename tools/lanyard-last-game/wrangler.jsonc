@@ -8,5 +8,5 @@
   "workers_dev": false,
   "preview_urls": false,
   "triggers": { "crons": ["* * * * *"] },
-  "vars": { "DISCORD_ID": "" }
+  "vars": { "DISCORD_ID": "607965500604940300" }
 }
