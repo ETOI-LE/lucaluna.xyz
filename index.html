@@ -18,8 +18,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Atkinson+Hyperlegible+Next:ital,wght@0,300..700;1,400&family=Gochi+Hand&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Atkinson+Hyperlegible+Next:ital,wght@0,300..700;1,400&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
 
   <script>
     // Pick day or night before first paint, so the page never flashes the wrong one.
@@ -31,14 +31,14 @@
       document.documentElement.classList.add('js');
     })();
   </script>
-  <script src="assets/js/main.js?v=2" defer></script>
-  <script src="assets/js/skins.js?v=2" defer></script>
+  <script src="assets/js/main.js?v=3" defer></script>
+  <script src="assets/js/skins.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#about">Skip to content</a>
 
   <header class="bar" id="bar">
-    <a class="mark" href="#top" aria-label="Back to the title screen">luca<span>/</span>luna</a>
+    <a class="mark" href="#top" aria-label="Back to the top">luca<span>/</span>luna</a>
     <nav class="nav" aria-label="Sections">
       <a href="#about">about</a>
       <a href="#longevity">longevity</a>
@@ -69,26 +69,24 @@
       </div>
 
       <div class="hero-content">
-        <div class="title">
-          <h1 class="name" aria-label="Luca, or Luna">
-            <button class="name-part" type="button" data-set="day" aria-label="Luca: show the city by day"><span class="name-inner">luca</span></button><span class="name-slash" aria-hidden="true">/</span><button class="name-part" type="button" data-set="night" aria-label="Luna: show the city by night"><span class="name-inner">luna</span></button>
-          </h1>
-          <button class="splash" id="splash" type="button" title="Click for another one"><span class="splash-in">10,321,859 blocks!</span></button>
-        </div>
-        <nav class="menu" id="menu" aria-label="Title screen">
-          <a href="#about" style="--i:0" data-say="who's behind the builds">about me</a>
+        <h1 class="name" aria-label="Luca, or Luna">
+          <button class="name-part" type="button" data-set="day" aria-label="Luca: show the city by day"><span class="name-inner">luca</span></button><span class="name-slash" aria-hidden="true">/</span><button class="name-part" type="button" data-set="night" aria-label="Luna: show the city by night"><span class="name-inner">luna</span></button>
+        </h1>
+        <nav class="menu" id="menu" aria-label="Sections">
+          <a href="#about" style="--i:0" data-say="who I am">about me</a>
           <a href="#longevity" style="--i:1" data-say="my biggest creative-mode base">longevity</a>
-          <a href="#atlas" style="--i:2" data-say="the whole base, one pixel per block">bird's-eye view</a>
-          <a href="#provincia" style="--i:3" data-say="the Rome build for 2b2t">provincia</a>
+          <a href="#atlas" style="--i:2" data-say="all of Longevity from straight above">bird&rsquo;s-eye view</a>
+          <a href="#provincia" style="--i:3" data-say="my next build, going on 2b2t">provincia</a>
           <a href="#accounts" style="--i:4" data-say="my three accounts, in 3D">accounts</a>
-          <a href="#bugs" style="--i:5" data-say="hidden somewhere on this page">bugs <span class="menu-count" data-bug-count>0/8</span></a>
         </nav>
         <p class="menu-say" id="menuSay" aria-hidden="true"></p>
       </div>
 
-      <!-- Spotify song and Discord game. data-discord: your Discord user ID (Lanyard, see README). Empty = off.
+      <!-- Right now: Discord status, Spotify song and game.
+           data-discord: your Discord user ID (Lanyard, see README). Empty = off.
            data-listenbrainz: your ListenBrainz username, for "Last played". -->
-      <aside class="now" data-discord="607965500604940300" aria-label="Right now">
+      <aside class="now panel" data-discord="607965500604940300" aria-label="Right now">
+        <p class="now-status" id="presence" hidden><i aria-hidden="true"></i><span class="now-status-text">online</span> on Discord</p>
         <div class="np is-loading" id="np" data-listenbrainz="ETOI_LE">
           <a class="np-track" target="_blank" rel="noopener">
             <span class="np-art"><img alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer"></span>
@@ -109,28 +107,19 @@
         </div>
       </aside>
 
-      <!-- Discord status, from Lanyard. Hidden until Lanyard answers. -->
-      <div class="tag" id="presence" role="status" title="My Discord status" hidden>
-        <span class="tag-string" aria-hidden="true"></span>
-        <span class="tag-card"><span class="tag-text">online</span><span class="tag-sub">on discord</span></span>
-      </div>
-
       <div class="hero-foot">
-        <p class="keys" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> choose &nbsp;<kbd>enter</kbd> go &nbsp;<kbd>T</kbd> chat</p>
+        <p class="keys" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> choose <kbd>enter</kbd> go <kbd>T</kbd> chat</p>
         <p class="caption"><span class="caption-place">Longevity</span><span class="caption-time" data-when="day">late afternoon</span><span class="caption-time" data-when="night">after dark</span></p>
       </div>
     </section>
 
     <section class="section about" id="about">
       <div class="wrap about-wrap">
-        <div class="about-main">
-          <h2 class="statement">Hi, I&rsquo;m Luca/Luna</h2>
-          <div class="about-body">
-            <p>I build in Minecraft and hunt bugs. I mostly play on 2b2t and with friends.</p>
-            <p>Longevity is the biggest base I&rsquo;ve built in creative mode. All the pictures of it on this site are rendered from its schematic.</p>
-          </div>
+        <h2 class="display">Hi, I&rsquo;m Luca/Luna</h2>
+        <div class="about-body">
+          <p>I build in Minecraft and hunt bugs. I mostly play on 2b2t and with friends.</p>
+          <p>Longevity is the biggest base I&rsquo;ve built in creative mode. All the pictures of it on this site are rendered from its schematic. Next up is <a href="#provincia">Provincia</a>, an ancient Rome build for 2b2t.</p>
         </div>
-        <a class="sticky" href="#provincia"><span>currently building</span><b>Provincia</b><span class="sticky-go">see the sketch</span></a>
       </div>
     </section>
 
@@ -138,19 +127,18 @@
       <div class="wrap">
         <div class="head">
           <h2 class="display">Longevity</h2>
-          <p class="scribble">built in creative mode</p>
+          <p class="intro">There&rsquo;s a walled city in the middle, and every house in it is furnished. The harbour, the wheat fields and bigger builds like the Colosseum and the Ark of Life are spread out around it.</p>
         </div>
-        <p class="intro">There&rsquo;s a walled city in the middle, and every house in it is furnished. The harbour, the wheat fields and bigger builds like the Colosseum and the Ark of Life are spread out around it.</p>
 
         <dl class="stats">
-          <div class="stat"><dt>Blocks placed</dt><dd>10,321,859</dd></div>
-          <div class="stat"><dt>Size in blocks</dt><dd><span>2,266</span><span class="x">&times;</span><span>2,305</span></dd></div>
-          <div class="stat"><dt>Furnished houses</dt><dd>1,644</dd></div>
-          <div class="stat"><dt>Different items</dt><dd>383</dd></div>
+          <div class="stat panel"><dt>Blocks placed</dt><dd>10,321,859</dd></div>
+          <div class="stat panel"><dt>Size in blocks</dt><dd><span>2,266</span><span class="x">&times;</span><span>2,305</span></dd></div>
+          <div class="stat panel"><dt>Furnished houses</dt><dd>1,644</dd></div>
+          <div class="stat panel"><dt>Different items</dt><dd>383</dd></div>
         </dl>
 
         <div class="gallery">
-          <figure class="shot shot--wide">
+          <figure class="shot panel">
             <div class="frame"><img src="assets/img/g-tree-1200.webp" srcset="assets/img/g-tree-1200.webp 1200w, assets/img/g-tree-1800.webp 1800w" sizes="(min-width: 900px) 62vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="The Tree of Life growing out of the Core, ringed by a floating wall, with airships moored at its piers above the green dome."></div>
             <figcaption>
               <span class="shot-title">The Tree of Life</span>
@@ -159,8 +147,8 @@
             </figcaption>
           </figure>
 
-          <figure class="shot shot--tall">
-            <div class="frame"><img src="assets/img/g-isle-960.webp" srcset="assets/img/g-isle-960.webp 960w, assets/img/g-isle-1440.webp 1440w" sizes="(min-width: 900px) 34vw, 100vw" width="1440" height="1800" loading="lazy" decoding="async" alt="The Isle of Time: a white clock tower on a small island, with twelve smaller islands hanging from chains around it."></div>
+          <figure class="shot panel">
+            <div class="frame"><img src="assets/img/g-isle-960.webp" srcset="assets/img/g-isle-960.webp 960w, assets/img/g-isle-1440.webp 1440w" sizes="(min-width: 900px) 32vw, 100vw" width="1440" height="1800" loading="lazy" decoding="async" alt="The Isle of Time: a white clock tower on a small island, with twelve smaller islands hanging from chains around it."></div>
             <figcaption>
               <span class="shot-title">The Isle of Time</span>
               <span class="coords">X 520 &middot; Z &minus;760</span>
@@ -168,7 +156,7 @@
             </figcaption>
           </figure>
 
-          <figure class="shot shot--half">
+          <figure class="shot panel">
             <div class="frame"><img src="assets/img/g-harbour-1200.webp" srcset="assets/img/g-harbour-1200.webp 1200w, assets/img/g-harbour-1800.webp 1800w" sizes="(min-width: 900px) 48vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="Tall ships moored along wooden piers in the harbour, with a striped lighthouse and the town behind."></div>
             <figcaption>
               <span class="shot-title">The Harbour</span>
@@ -177,7 +165,7 @@
             </figcaption>
           </figure>
 
-          <figure class="shot shot--half">
+          <figure class="shot panel">
             <div class="frame"><img src="assets/img/g-sky-1200.webp" srcset="assets/img/g-sky-1200.webp 1200w, assets/img/g-sky-1800.webp 1800w" sizes="(min-width: 900px) 48vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="A castle on a floating island with hot air balloons around it, high above an aqueduct and farmland."></div>
             <figcaption>
               <span class="shot-title">The Sky Kingdom</span>
@@ -186,8 +174,8 @@
             </figcaption>
           </figure>
 
-          <figure class="shot shot--wide shot--flip">
-            <div class="frame"><img src="assets/img/g-moon-1200.webp" srcset="assets/img/g-moon-1200.webp 1200w, assets/img/g-moon-1800.webp 1800w" sizes="(min-width: 900px) 62vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="The Moon Shrine at night: a ring of white columns around a crescent-topped spire, lit by lanterns inside a walled garden."></div>
+          <figure class="shot panel">
+            <div class="frame"><img src="assets/img/g-moon-1200.webp" srcset="assets/img/g-moon-1200.webp 1200w, assets/img/g-moon-1800.webp 1800w" sizes="(min-width: 900px) 48vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="The Moon Shrine at night: a ring of white columns around a crescent-topped spire, lit by lanterns inside a walled garden."></div>
             <figcaption>
               <span class="shot-title">The Moon Shrine</span>
               <span class="coords">X &minus;791 &middot; Z 0</span>
@@ -195,8 +183,8 @@
             </figcaption>
           </figure>
 
-          <figure class="shot shot--side">
-            <div class="frame"><img src="assets/img/g-ark-1200.webp" srcset="assets/img/g-ark-1200.webp 1200w, assets/img/g-ark-1800.webp 1800w" sizes="(min-width: 900px) 40vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="The Ark of Life: a round white structure standing in the sea on pillars, ringed by coloured bands, with a garden tower at its centre."></div>
+          <figure class="shot panel">
+            <div class="frame"><img src="assets/img/g-ark-1200.webp" srcset="assets/img/g-ark-1200.webp 1200w, assets/img/g-ark-1800.webp 1800w" sizes="(min-width: 900px) 48vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="The Ark of Life: a round white structure standing in the sea on pillars, ringed by coloured bands, with a garden tower at its centre."></div>
             <figcaption>
               <span class="shot-title">The Ark of Life</span>
               <span class="coords">X 771 &middot; Z 680</span>
@@ -211,30 +199,29 @@
       <div class="wrap">
         <div class="head">
           <h2 class="display">Bird&rsquo;s-eye view</h2>
-          <p class="scribble">one pixel = one block</p>
+          <p class="intro">All of Longevity from straight above, one pixel per block. X and Z count from the Core at 0,&nbsp;0. Click a place to find it on the map.</p>
         </div>
-        <p class="intro">The whole base from straight above. X and Z count from the Core at 0,&nbsp;0. Click a place to find it on the map.</p>
         <div class="atlas-grid">
-          <div class="map" id="map">
+          <div class="map panel" id="map">
             <img src="assets/img/map-1600.webp" srcset="assets/img/map-1600.webp 1600w, assets/img/map-2266.webp 2266w" sizes="(min-width: 900px) 60vw, 100vw" width="2266" height="2305" loading="lazy" decoding="async" alt="Top-down view of the whole of Longevity: the walled city in the middle, the harbour and sea to the east, fields, villages and landmarks all around.">
             <div class="pins" id="pins" aria-hidden="true"></div>
             <span class="map-xy" id="mapXY" aria-hidden="true"></span>
           </div>
-          <ul class="places" id="places"></ul>
+          <ul class="places panel" id="places"></ul>
         </div>
       </div>
     </section>
+
     <section class="section provincia" id="provincia">
       <div class="wrap">
-        <h2 class="prov-title" aria-label="Provincia"><span class="prov-letters" aria-hidden="true"><span style="--i:0">P</span><span style="--i:1">R</span><span style="--i:2">O</span><span style="--i:3">V</span><span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">C</span><span style="--i:7">I</span><span style="--i:8">A</span></span></h2>
-        <p class="prov-sub">
-          <span class="prov-kind">Mega Base</span>
-          <span class="tape">under construction</span>
-          <span class="roman" id="romanYear" title="This year, in Roman numerals">MMXXVI</span>
-        </p>
+        <div class="head">
+          <h2 class="display prov-title" aria-label="Provincia"><span class="prov-letters" aria-hidden="true"><span style="--i:0">P</span><span style="--i:1">R</span><span style="--i:2">O</span><span style="--i:3">V</span><span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">C</span><span style="--i:7">I</span><span style="--i:8">A</span></span></h2>
+          <p class="prov-sub">Mega Base <span aria-hidden="true">&middot;</span> in progress <span aria-hidden="true">&middot;</span> <span class="roman" id="romanYear" title="This year, in Roman numerals">MMXXVI</span></p>
+          <p class="intro">My next build. It&rsquo;s based on ancient Rome and it&rsquo;s going on 2b2t.</p>
+        </div>
 
         <div class="prov-grid">
-          <figure class="temple reveal">
+          <figure class="temple panel reveal">
             <svg viewBox="0 0 640 400" role="img" aria-labelledby="templeCap">
             <path class="draw" pathLength="1" style="--d:0.00" d="M24 372H616"/>
             <path class="draw" pathLength="1" style="--d:0.15" d="M96 372H544V352H96Z"/>
@@ -284,24 +271,22 @@
             <figcaption id="templeCap">Just a sketch for now. Screenshots once it&rsquo;s on the server.</figcaption>
           </figure>
 
-          <div class="prov-side">
-            <div class="prov-copy">
-              <p class="intro">My next build. It&rsquo;s based on ancient Rome and it&rsquo;s going on 2b2t.</p>
-            </div>
-
-            <aside class="server" id="live" aria-label="2b2t right now">
+          <aside class="server panel" id="live" aria-label="2b2t right now">
+            <p class="server-label">2b2t right now</p>
+            <div class="server-top">
               <span class="server-icon" aria-hidden="true">2b</span>
-              <div class="server-main">
-                <p class="server-name">2b2t.org <span class="server-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></p>
-                <p class="server-motd">running since 2010 <small data-age></small></p>
-                <dl class="server-stats">
-                  <div><dt>online</dt><dd data-live="online">&ndash;</dd></div>
-                  <div><dt>in the queue</dt><dd data-live="queue">&ndash;</dd></div>
-                </dl>
+              <div class="server-id">
+                <p class="server-name">2b2t.org</p>
+                <p class="server-motd">running since 2010 <span data-age></span></p>
               </div>
-            </aside>
-            <p class="live-src">live from api.2b2t.vc and mcsrvstat.us</p>
-          </div>
+              <span class="server-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <dl class="server-stats">
+              <div><dt>Players online</dt><dd data-live="online">&ndash;</dd></div>
+              <div><dt>In the queue</dt><dd data-live="queue">&ndash;</dd></div>
+            </dl>
+            <p class="live-src">Live from api.2b2t.vc and mcsrvstat.us</p>
+          </aside>
         </div>
       </div>
     </section>
@@ -310,12 +295,11 @@
       <div class="wrap">
         <div class="head">
           <h2 class="display">My accounts</h2>
-          <p class="scribble">go on, spin them</p>
+          <p class="intro">Drag to spin them. Click or tap one to make it wave.</p>
         </div>
-        <p class="intro">Drag to spin them. Click or tap one to make it wave.</p>
 
         <div class="skins">
-          <article class="skin" data-account="Luna_Noctiluca" data-uuid="b120c1e2-0ef0-45b4-8a8e-0a04ebfdf1b3" data-model="slim" data-cape="true">
+          <article class="skin panel" data-account="Luna_Noctiluca" data-uuid="b120c1e2-0ef0-45b4-8a8e-0a04ebfdf1b3" data-model="slim" data-cape="true">
             <div class="skin-stage">
               <span class="skin-tag" aria-hidden="true">Luna_Noctiluca</span>
               <canvas class="skin-gl" tabindex="0" role="img" aria-label="Luna_Noctiluca&rsquo;s skin in 3D. Drag or use the arrow keys to turn it, press Enter to wave."></canvas>
@@ -329,7 +313,7 @@
               </p>
             </div>
           </article>
-          <article class="skin" data-account="Buy_Minecraft" data-uuid="c7e4901e-b2b8-448a-a683-d25bfe66bb15" data-model="slim" data-cape="true">
+          <article class="skin panel" data-account="Buy_Minecraft" data-uuid="c7e4901e-b2b8-448a-a683-d25bfe66bb15" data-model="slim" data-cape="true">
             <div class="skin-stage">
               <span class="skin-tag" aria-hidden="true">Buy_Minecraft</span>
               <canvas class="skin-gl" tabindex="0" role="img" aria-label="Buy_Minecraft&rsquo;s skin in 3D. Drag or use the arrow keys to turn it, press Enter to wave."></canvas>
@@ -343,7 +327,7 @@
               </p>
             </div>
           </article>
-          <article class="skin" data-account="ImNotThatSmall" data-uuid="bd54a3b1-dfd5-4e8a-a18d-b9f714f99a29" data-model="slim" data-cape="false">
+          <article class="skin panel" data-account="ImNotThatSmall" data-uuid="bd54a3b1-dfd5-4e8a-a18d-b9f714f99a29" data-model="slim" data-cape="false">
             <div class="skin-stage">
               <span class="skin-tag" aria-hidden="true">ImNotThatSmall</span>
               <canvas class="skin-gl" tabindex="0" role="img" aria-label="ImNotThatSmall&rsquo;s skin in 3D. Drag or use the arrow keys to turn it, press Enter to wave."></canvas>
@@ -357,19 +341,20 @@
               </p>
             </div>
           </article>
-        </div>
       </div>
     </section>
   </main>
 
-  <footer class="foot" id="bugs">
+  <footer class="foot">
     <div class="wrap">
-      <div class="head">
-        <h2 class="display">Bugs found <span class="bug-total" data-bug-count>0/8</span></h2>
-        <p class="scribble">your turn to hunt</p>
-      </div>
-      <p class="intro">There are eight hidden on this page. Each card has a hint.</p>
-      <ol class="bug-grid" id="bugGrid"></ol>
+      <details class="bugs panel" id="bugs">
+        <summary>
+          <span class="bugs-title">Bugs found <b data-bug-count>0/8</b></span>
+          <span class="bugs-sub">Eight are hidden on this page. Open for hints.</span>
+        </summary>
+        <ol class="bug-grid" id="bugGrid"></ol>
+        <button type="button" class="forget" id="bugForget" hidden>Forget the bugs I found</button>
+      </details>
       <!-- Add your links here, for example:
       <ul class="foot-links">
         <li><a href="https://youtube.com/@you">YouTube</a></li>
@@ -377,9 +362,8 @@
       -->
       <div class="foot-row">
         <span>&copy; <span id="year">2026</span> lucaluna.xyz</span>
-        <button type="button" class="chat-open" id="chatOpen">press <kbd>T</kbd> to chat</button>
-        <button type="button" class="forget" id="bugForget" hidden>forget the bugs I found</button>
-        <a href="#top">back to the title screen</a>
+        <button type="button" class="chat-open" id="chatOpen">Press <kbd>T</kbd> to chat</button>
+        <a href="#top">Back to the top</a>
       </div>
     </div>
   </footer>

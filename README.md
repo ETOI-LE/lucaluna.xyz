@@ -21,9 +21,8 @@ CNAME                   tells GitHub Pages which domain to serve
 
 - **Title screen**: Longevity by day (Luca) or by night (Luna). Click either name, or the sun/moon
   button (at night it shows tonight's real moon phase). A menu you can use with the arrow keys and
-  Enter, a yellow line that changes when clicked (the list is in `main.js`, search for `lines`),
-  a card with the song or game you're on, and a sign with your Discord status.
-- **About**: who you are, and a sticky note for what you're building.
+  Enter, and a card with your Discord status and the song or game you're on.
+- **About**: who you are, with a link to Provincia.
 - **Longevity**: numbers and six renders.
 - **Map**: the whole base from above. Pick a place to zoom to it; hover the map to read in-game X/Z.
 - **Provincia**: a line drawing of a temple and live 2b2t numbers (players online from
@@ -36,9 +35,9 @@ in the footer. Commands: `/help`, `/time set day|night` (or a tick count like `/
 `/tp <place>` (any place on the map, a section like `/tp provincia`, or `/tp 0 0`), `/wave [account]`,
 `/queue`, `/bugs`, `/seed`.
 
-**Bugs**: eight hidden things to find, listed at the bottom of the page with a hint each. What
-someone has found is kept in their own browser only. The list is `BUGS` in `main.js`:
-the walking bug, clicking the yellow line 8 times, typing "luca" or "luna", `/seed`, finding 0, 0
+**Bugs**: eight hidden things to find. "Bugs found" at the bottom of the page opens a list with a
+hint for each. What someone has found is kept in their own browser only. The list is `BUGS` in
+`main.js`: the walking bug, making all three skins wave, typing "luca" or "luna", `/seed`, finding 0, 0
 on the map, spinning a skin two full turns quickly, switching day/night 6 times within 5 seconds,
 and `hunt()` in the browser console.
 
@@ -48,7 +47,7 @@ GitHub Pages tells browsers they may keep every file for 10 minutes. `sw.js` (a 
 makes the browser ask GitHub each time instead; if nothing changed the answer is a tiny "not
 modified", so it costs almost nothing. Visitors see a new version on their next load, except the
 very first time after this was added (their copy from before can be up to 10 minutes old). The
-`?v=2` on the CSS and JS links in `index.html` can be bumped too, but the worker already covers it.
+`?v=3` on the CSS and JS links in `index.html` can be bumped too, but the worker already covers it.
 
 ## Edit the text
 
@@ -95,8 +94,8 @@ Discord has to be sharing your detected activities.
 
 Lanyard's data is public: anyone with your user ID can read your Discord status (online, idle and so
 on) and everything Discord shows you doing, including any extra details a game or mod adds. The page
-shows the song, the game's name and your status on the wooden sign (online, away, busy or offline).
-To drop the sign, delete `<div class="tag" id="presence" ...>` in `index.html`.
+shows the song, the game's name and your status at the top of the card (online, away, busy or
+offline). To drop the status, delete `<p class="now-status" id="presence" ...>` in `index.html`.
 
 ## Playing (games)
 

@@ -301,6 +301,7 @@
   }
 
   function waveFor(v) {
+    window.dispatchEvent(new CustomEvent('skin:waved', { detail: v.name }));
     v.wave = performance.now() / 1000;
     v.card.classList.add('is-waving');
     clearTimeout(v.waveTimer);
@@ -376,10 +377,10 @@
 
     const aspect = v.w / v.h;
     const fov = 0.5;
-    const fitH = 37, fitW = 24;
+    const fitH = 44, fitW = 24; // room above the head for the name tag
     const dist = Math.max(fitH / 2 / Math.tan(fov / 2), fitW / 2 / (Math.tan(fov / 2) * aspect));
     gl.uniformMatrix4fv(v.U.uProj, false, persp(fov, aspect, 4, 400));
-    gl.uniformMatrix4fv(v.U.uView, false, chain(T(0, 0, -dist), RX(v.pitch), T(0, -16.2, 0)));
+    gl.uniformMatrix4fv(v.U.uView, false, chain(T(0, 0, -dist), RX(v.pitch), T(0, -15.6, 0)));
     gl.uniform3f(v.U.uTint, v.tint[0], v.tint[1], v.tint[2]);
 
     const P = v.model.parts;

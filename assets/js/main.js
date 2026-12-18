@@ -420,30 +420,6 @@
     }
   });
 
-  // Every line here is true. One is picked per visit; clicking shows another.
-  const splash = $('#splash');
-  if (splash) {
-    const inner = $('.splash-in', splash);
-    const lines = [
-      '10,321,859 blocks!', '1,644 furnished houses!', '383 different items!', '2,266 \u00d7 2,305!',
-      'rendered from a schematic!', 'built in creative mode!', 'Rome wasn\u2019t built in a day!', 'also known as Luna!',
-      'press T to chat!', 'try /tp harbour!', 'four airships!', 'the clock tower is over 200 blocks tall!',
-      'eight bugs hidden!', 'spin the skins!', 'now with a night mode!',
-    ];
-    if (moonName === 'full moon' || moonName === 'new moon') lines.push(`${moonName} tonight!`);
-    let at = Math.floor(Math.random() * lines.length);
-    inner.textContent = lines[at];
-    let clicks = 0;
-    splash.addEventListener('click', () => {
-      at = (at + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length;
-      inner.textContent = lines[at];
-      splash.classList.remove('is-new');
-      void splash.offsetWidth;
-      splash.classList.add('is-new');
-      if (++clicks >= 8) found('splash');
-    });
-  }
-
   /* ---------------------------------------------------------- reveals */
 
   const revealIO = new IntersectionObserver((entries) => {
@@ -831,24 +807,16 @@
     return { fromDiscord(p) { discord = p; update(); } };
   }
 
-  // A wooden sign with my Discord status. Hidden while Lanyard can't be reached.
+  // One line at the top of the "right now" card. Hidden while Lanyard can't be reached.
   function statusSign(el) {
-    const text = $('.tag-text', el);
+    const text = $('.now-status-text', el);
     const WORDS = { online: 'online', idle: 'away', dnd: 'busy', offline: 'offline' };
-    el.addEventListener('click', () => {
-      el.classList.remove('is-poked');
-      void el.offsetWidth;
-      el.classList.add('is-poked');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('is-poked'), 1400);
-    });
     return (p) => {
       const st = p && WORDS[p.discord_status] ? p.discord_status : '';
       el.hidden = !st;
       if (!st) return;
       el.dataset.st = st;
       text.textContent = WORDS[st];
-      el.setAttribute('aria-label', `Discord status: ${WORDS[st]}`);
     };
   }
 
@@ -914,6 +882,12 @@
   }
 
   /* ---------------------------------------------------------- accounts */
+
+  const wavedAt = new Set();
+  window.addEventListener('skin:waved', (e) => {
+    wavedAt.add(e.detail);
+    if (wavedAt.size >= $$('[data-account]').length) found('wave');
+  });
 
   window.addEventListener('skin:dizzy', (e) => {
     const card = $$('[data-account]').find((el) => el.dataset.account === e.detail);
@@ -1053,7 +1027,9 @@
       seed() { say('Nice try.', 'c-muted'); found('seed'); },
       bugs() {
         say(`${foundCount()}/${BUGS.length} bugs found.`, 'c-muted');
-        go($('#bugs'));
+        const list = $('#bugs');
+        if (list) list.open = true;
+        go(list, 'center');
       },
     };
     commands.teleport = commands.tp;
@@ -1100,7 +1076,7 @@
   // Eight hidden things. Found ones are kept in this browser only (localStorage).
   const BUGS = [
     ['crawler', 'Caught one', 'something keeps walking across the page'],
-    ['splash', 'Splash fan', 'the yellow text has more to say'],
+    ['wave', 'Hello!', 'make all three of my accounts wave'],
     ['name', 'Name dropper', 'type my name on a keyboard (not in the chat)'],
     ['seed', 'Nice try', 'ask the chat for something I won\u2019t share'],
     ['origin', 'Ground zero', 'find 0, 0 on the map'],
