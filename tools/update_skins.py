@@ -5,10 +5,11 @@ Run it from the site folder after changing a skin or cape in game:
 
     python3 tools/update_skins.py
 
-For every card in index.html with a data-account="..." attribute, it asks Mojang for
-that account's current skin and cape, saves them to assets/skins/, and updates the
-card's UUID, arm model and cape flag. To add an account, copy one of the
-<article class="skin ..."> cards in index.html, change the name, and run this again.
+For every card in index.html (French) and en/index.html (English) with a
+data-account="..." attribute, it asks Mojang for that account's current skin and cape,
+saves them to assets/skins/, and updates the card's UUID, arm model and cape flag.
+To add an account, copy one of the <article class="skin ..."> cards in both pages,
+change the name, and run this again.
 
 Only the Python standard library is needed.
 """
@@ -25,7 +26,7 @@ import urllib.request
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
-INDEX = SITE / "index.html"
+PAGES = [SITE / "index.html", SITE / "en" / "index.html"]
 SKINS = SITE / "assets" / "skins"
 UA = {"User-Agent": "lucaluna-site-skin-updater"}
 
@@ -79,36 +80,43 @@ def fetch(name):
 
 
 def main():
-    html = INDEX.read_text(encoding="utf-8")
     SKINS.mkdir(parents=True, exist_ok=True)
     card_re = re.compile(r'(<article class="skin[^"]*"[^>]*?data-account="([^"]+)"[^>]*>)(.*?)(</article>)', re.S)
     failed = False
+    done = {}  # each account is downloaded once, then used on both pages
 
     def update(m):
         nonlocal failed
         tag, name, body, end = m.groups()
-        try:
-            uuid, slim, skin_png, cape_png = fetch(name)
-        except (RuntimeError, urllib.error.URLError, subprocess.CalledProcessError, KeyError, ValueError) as e:
-            print(f"  {name}: skipped ({e})")
-            failed = True
+        if name not in done:
+            try:
+                done[name] = fetch(name)
+            except (RuntimeError, urllib.error.URLError, subprocess.CalledProcessError, KeyError, ValueError) as e:
+                print(f"  {name}: skipped ({e})")
+                failed = True
+                done[name] = None
+                return m.group(0)
+            uuid, slim, skin_png, cape_png = done[name]
+            (SKINS / f"{name}.png").write_bytes(skin_png)
+            cape_path = SKINS / f"{name}-cape.png"
+            if cape_png:
+                cape_path.write_bytes(cape_png)
+            elif cape_path.exists():
+                cape_path.unlink()
+            print(f"  {name}: {'slim' if slim else 'classic'} arms, {'cape' if cape_png else 'no cape'}")
+        if done[name] is None:
             return m.group(0)
-        (SKINS / f"{name}.png").write_bytes(skin_png)
-        cape_path = SKINS / f"{name}-cape.png"
-        if cape_png:
-            cape_path.write_bytes(cape_png)
-        elif cape_path.exists():
-            cape_path.unlink()
+        uuid, slim, skin_png, cape_png = done[name]
         tag = re.sub(r'data-uuid="[^"]*"', f'data-uuid="{uuid}"', tag)
         tag = re.sub(r'data-model="[^"]*"', f'data-model="{"slim" if slim else "classic"}"', tag)
         tag = re.sub(r'data-cape="[^"]*"', f'data-cape="{"true" if cape_png else "false"}"', tag)
         body = re.sub(r'(<p class="skin-uuid">)[^<]*(</p>)', rf"\g<1>{uuid}\g<2>", body)
-        print(f"  {name}: {'slim' if slim else 'classic'} arms, {'cape' if cape_png else 'no cape'}")
         return tag + body + end
 
     print("Updating skins:")
-    html = card_re.sub(update, html)
-    INDEX.write_text(html, encoding="utf-8")
+    for page in PAGES:
+        html = page.read_text(encoding="utf-8")
+        page.write_text(card_re.sub(update, html), encoding="utf-8")
     return 1 if failed else 0
 
 

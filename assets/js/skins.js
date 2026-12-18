@@ -146,7 +146,8 @@
     const slim = card.dataset.model === 'slim';
     const hasCape = card.dataset.cape === 'true';
     const tags = card.querySelector('[data-tags]');
-    if (tags) tags.textContent = [slim ? 'Slim arms' : 'Classic arms', hasCape ? 'Cape' : null].filter(Boolean).join(' · ');
+    const fr = (document.documentElement.lang || '').startsWith('fr');
+    if (tags) tags.textContent = [slim ? (fr ? 'Bras fins' : 'Slim arms') : (fr ? 'Bras classiques' : 'Classic arms'), hasCape ? 'Cape' : null].filter(Boolean).join(' · ');
 
     const n = cards.length;
     const baseYaw = n > 1 ? (0.5 - index / (n - 1)) * 0.9 : -0.35;
@@ -204,7 +205,7 @@
       return t;
     };
 
-    const base = `assets/skins/${name}`;
+    const base = `/assets/skins/${name}`;
     Promise.all([loadImage(`${base}.png`), hasCape ? loadImage(`${base}-cape.png`).catch(() => null) : Promise.resolve(null)])
       .then(([skin, cape]) => {
         const legacy = skin.naturalHeight * 2 === skin.naturalWidth;
@@ -237,7 +238,7 @@
   function flatFallback(v) {
     const ctx = v.canvas.getContext('2d');
     if (!ctx) return;
-    loadImage(`assets/skins/${v.name}.png`).then((img) => {
+    loadImage(`/assets/skins/${v.name}.png`).then((img) => {
       const W = v.canvas.width = 320, H = v.canvas.height = 400;
       ctx.imageSmoothingEnabled = false;
       const s = 9, ox = W / 2 - 8 * s, oy = (H - 32 * s) / 2;

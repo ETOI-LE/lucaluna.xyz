@@ -3,7 +3,8 @@
 A static site: plain HTML, CSS and JavaScript. There is no build step and nothing to install.
 
 ```
-index.html              the page
+index.html              the page in French (the main one, at lucaluna.xyz/)
+en/index.html           the same page in English (lucaluna.xyz/en/)
 assets/css/style.css    styles (day and night colours are at the top)
 assets/js/main.js       day/night and the moon, the title screen menu, the map, the live
                         2b2t numbers, Spotify/Discord, the chat box and the hidden bugs
@@ -47,16 +48,30 @@ GitHub Pages tells browsers they may keep every file for 10 minutes. `sw.js` (a 
 makes the browser ask GitHub each time instead; if nothing changed the answer is a tiny "not
 modified", so it costs almost nothing. Visitors see a new version on their next load, except the
 very first time after this was added (their copy from before can be up to 10 minutes old). The
-`?v=4` on the CSS and JS links in `index.html` can be bumped too, but the worker already covers it.
+`?v=5` on the CSS and JS links in both pages can be bumped too, but the worker already covers it.
+
+## French and English
+
+`index.html` is French and `en/index.html` is English. They are the same page with the text
+translated, so a change to the layout or the text has to be made in both. The CSS and JS are shared.
+
+- The FR / EN switch is in the top bar. It opens the other page at the section you were on.
+- The choice is remembered (`lang` in the browser's local storage): someone who picked English
+  goes straight to `/en/` the next time they open lucaluna.xyz, until they press FR.
+- The English page is one folder down, so its links to files start with `/` (`/assets/...`).
+  Keep that when you add an image to it.
+- Text the scripts write (the chat, the bug hints, "En écoute" / "Listening to", the times, the
+  moon) is in `assets/js/main.js`, as `L('English', 'French')`. The script reads `<html lang>`
+  to pick one.
 
 ## Edit the text
 
-The copy lives in `index.html`. The parts you will most likely want to change:
+The copy lives in `index.html` and `en/index.html`. The parts you will most likely want to change:
 
 - the About section (`<section class="section about">`)
 - your links: there is a commented-out list in the footer, just uncomment it and fill it in
 
-The places on the map are the `PLACES` list in `assets/js/main.js`
+The places on the map are the `PLACES` list in `assets/js/main.js`, with both names
 (positions are in schematic blocks; the X/Z shown are counted from the Core).
 
 The Provincia text is in `<section class="section provincia">`. When there are pictures of it,
@@ -71,7 +86,7 @@ The song comes from two places:
 - **ListenBrainz** (free, run by the non-profit MetaBrainz) keeps your Spotify history, which is
   where "Last played" comes from when nothing is playing. Make an account at listenbrainz.org,
   verify your email, then Settings, Connect services, Spotify, "Record listening history" (no
-  Premium needed). The `id="np"` row in `index.html` has the username: `data-listenbrainz="ETOI_LE"`.
+  Premium needed). The `id="np"` row in both pages has the username: `data-listenbrainz="ETOI_LE"`.
 
 While a song plays the row says "Listening to" with little moving bars; otherwise "Last played" and
 how long ago. Clicking the song opens it on Spotify. Without Lanyard, songs still show, but
@@ -87,7 +102,7 @@ recent tracks, need Last.fm Pro.
 1. Join Lanyard's Discord server: https://discord.gg/UrXF2cfJ7F (Lanyard only watches members).
 2. In Discord, turn on Developer Mode (User Settings, then Advanced; some versions call the page
    Developer), then right-click your name and Copy User ID. It's 17 to 19 digits.
-3. Put it in `index.html` on the title screen's card: `<aside class="now" data-discord="...">`.
+3. Put it in both pages on the title screen's card: `<aside class="now" data-discord="...">`.
 
 For the song, Spotify has to be connected in Discord and shown on your profile. For the game,
 Discord has to be sharing your detected activities.
@@ -96,7 +111,7 @@ Lanyard's data is public: anyone with your user ID can read your Discord status 
 on) and everything Discord shows you doing, including any extra details a game or mod adds. The page
 shows the song, the game's name and icon (asked from Discord when the game doesn't send a picture),
 and your status at the top of the card with Discord's own icons (Online, Idle, Do Not Disturb or
-Offline). To drop the status, delete `<p class="now-status" id="presence" ...>` in `index.html`.
+Offline). To drop the status, delete `<p class="now-status" id="presence" ...>` in both pages.
 
 ## Playing (games)
 
@@ -122,9 +137,9 @@ When you change a skin or cape in game, run this from the site folder:
 python3 tools/update_skins.py
 ```
 
-It downloads the current skin and cape for every account card in `index.html` and updates
-the card's UUID, arm model and cape. To add another account, copy one of the
-`<article class="skin ...">` cards, change the name in it, and run the script.
+It downloads the current skin and cape for every account card and updates the card's UUID,
+arm model and cape, on both pages. To add another account, copy one of the
+`<article class="skin ...">` cards in both pages, change the name in it, and run the script.
 
 ## Look at it locally
 
@@ -134,8 +149,8 @@ Any static server works, for example:
 python3 -m http.server 4173
 ```
 
-then open http://localhost:4173. Opening `index.html` straight from the disk also works,
-but the moving 3D effect on the hero needs a server (browsers block it for local files).
+then open http://localhost:4173 (French) or http://localhost:4173/en/ (English). Open it through
+a server: the pages load their files from the site root, which doesn't work straight from the disk.
 
 ## Put it on lucaluna.xyz
 

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" data-mode="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Luca / Luna</title>
+  <meta name="description" content="Luca, also known as Luna. Minecraft builder and bug hunter, mostly on 2b2t.">
+  <link rel="canonical" href="https://lucaluna.xyz/en/">
+  <link rel="alternate" hreflang="fr" href="https://lucaluna.xyz/">
+  <link rel="alternate" hreflang="en" href="https://lucaluna.xyz/en/">
+  <link rel="alternate" hreflang="x-default" href="https://lucaluna.xyz/">
+  <meta name="theme-color" content="#0a0e17">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lucaluna.xyz/en/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:title" content="Luca / Luna">
+  <meta property="og:description" content="Minecraft builder and bug hunter, mostly on 2b2t.">
+  <meta property="og:image" content="https://lucaluna.xyz/assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Atkinson+Hyperlegible+Next:ital,wght@0,300..700;1,400&display=swap">
+  <link rel="stylesheet" href="/assets/css/style.css?v=5">
+
+  <script>
+    // Pick day or night before first paint, so the page never flashes the wrong one.
+    (function () {
+      var m = null;
+      try { m = localStorage.getItem('mode'); } catch (e) {}
+      if (m !== 'day' && m !== 'night') m = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+      document.documentElement.dataset.mode = m;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+  <script src="/assets/js/main.js?v=5" defer></script>
+  <script src="/assets/js/skins.js?v=5" defer></script>
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <header class="bar" id="bar">
+    <a class="mark" href="#top" aria-label="Back to the top">luca<span>/</span>luna</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#about">about</a>
+      <a href="#longevity">longevity</a>
+      <a href="#atlas">map</a>
+      <a href="#provincia">provincia</a>
+      <a href="#accounts">accounts</a>
+    </nav>
+    <div class="bar-tools">
+      <div class="lang" role="group" aria-label="Language">
+        <a href="/" hreflang="fr" lang="fr" data-lang="fr" aria-label="Français">FR</a>
+        <span class="lang-on" aria-current="true">EN</span>
+      </div>
+      <button class="moon" id="switch" type="button" aria-label="Switch to night" aria-pressed="false">
+      <svg class="moon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 0h2v3h-2zM11 21h2v3h-2zM0 11h3v2H0zM21 11h3v2h-3zM3 3h2v2H3zM19 3h2v2h-2zM3 19h2v2H3zM19 19h2v2h-2zM8 5h8v2H8zM5 8h2v8H5zM17 8h2v8h-2zM8 17h8v2H8zM7 7h10v10H7z"/></svg>
+      <svg class="moon-moon" viewBox="0 0 24 24" aria-hidden="true"><circle class="moon-dark" cx="12" cy="12" r="9"/><path class="moon-lit" id="moonLit" d=""/></svg>
+      <span class="moon-tip" id="moonTip" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top" aria-label="Introduction">
+      <div class="hero-media" id="heroMedia" style="--lq-day:url(data:image/webp;base64,UklGRh4BAABXRUJQVlA4IBIBAABwBgCdASooABcAPq1InEmmJCKhMBqtUMAViUAVhfIIuflRWsQ1ovYUvTh7XHvrfNs9Sn4ky6RqU6brAIAA/vYHOdeuGBjLZdX3vAVI9w5l4WDxuh1juAwRJTKrYrnqC/8DKPsQo2Iu5WEuou6cOKxIKxeh41tjy1nCVUu/++47XrdwnRbunAJNJDQJ5yUKPdBjHFa57+wKkkmXDDuvRHjN3KhNUmDhcOF8vpL/sd//dEH3d+ilmTudqwj1XKRcnGTYKQP2ylpf6kedBtmncuW4EnXomVijU+CG3bAe1K40wxGEh8lnnrjCYR0NRoH8HpQMIq9sSgykbI4SIEYn+grkHhc32xQytwmZr7PuxeJynoAA);--lq-night:url(data:image/webp;base64,UklGRvYAAABXRUJQVlA4IOoAAACwBgCdASooABcAPrVMn0unJCKhsBVYAOAWiWMAgmBwdoHJUCgsOuGCsX+XSdX4ZrOrBKXFf0jpQQoo8vaIYAD+7njHIW7bYlyNfLWTP+dhH+H+3r6HbxNLEJYALLXkPwWKJK3LKF5Iz9V32HFN9+0OYY8rGo4RZ1iNF7ioj2/Z0sK0UAMwERiBwq9M9E1UWLmjm7sdMsyIdyabcVq1hwB5NEYO5LMNZorjXN4qDAWIvmNOfKoB2NzYN99GwI4EUYZq5XIS9LKZwdVm6aBfreOm0B/CXM2w8qXOvcOR/abLBsuIQEyXPNkYAAA=);--lq-p-day:url(data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAABwBgCdASoSACAAPrVMn0qnJCKhqA1Q4BaJQBOnKCqKojR/26sbKWHv3xm8xBvDadP8vV9RCJiqfuj73OgA/u+3cwJi/ps8gcWTsN35czSoeXPr7Tf1VRaV9KYYR+Vcq7DzsUpIwR5cTQsrpAhgEXXSugPhJrpzP+shiGRNU9LSWF04/Bt2eO/L0IlqhHDUHLPq1FouqxzJZjgFIKF8Jp1s92bxnZCRlo+IEpKmUkS/qxkH/UZAss9gbTxA6syHuctvOs9qwz60AA==);--lq-p-night:url(data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABwBQCdASoSACAAPrVInkmnJCKhMBgMAOAWiWMAnRH/4F4IAKo97h6lo27PzvkMLS5ST6AAAP72g6HyodhnSYMeZcjl0naGV3YhMFg2SIuR2EFlFdNFkQn/k5miu2FfbCHTqTq7kbpAQ9TeoLnsR1c8PiQROGLVhcyb2HmqluM3VYsbOQi8/+m6+qrIlrvuPtNIX2oyrilqoMzVHEAAAA==)">
+        <picture class="hero-pic" data-mode-pic="day">
+          <source media="(max-aspect-ratio: 4/5)" srcset="/assets/img/hero-p-day-1080.webp 1080w, /assets/img/hero-p-day-1440.webp 1440w" sizes="100vw">
+          <img src="/assets/img/hero-day-2560.webp" srcset="/assets/img/hero-day-1600.webp 1600w, /assets/img/hero-day-2560.webp 2560w, /assets/img/hero-day-3840.webp 3840w" sizes="100vw" width="3840" height="2160" alt="Longevity from the air in the late afternoon: the harbour, the walled city, and the Tree of Life rising above the dome." fetchpriority="high">
+        </picture>
+        <picture class="hero-pic" data-mode-pic="night">
+          <source media="(max-aspect-ratio: 4/5)" data-srcset="/assets/img/hero-p-night-1080.webp 1080w, /assets/img/hero-p-night-1440.webp 1440w" sizes="100vw">
+          <img data-src="/assets/img/hero-night-2560.webp" data-srcset="/assets/img/hero-night-1600.webp 1600w, /assets/img/hero-night-2560.webp 2560w, /assets/img/hero-night-3840.webp 3840w" sizes="100vw" width="3840" height="2160" alt="The same view of Longevity at night, its streets and the Tree of Life lit by lanterns.">
+        </picture>
+        <canvas class="hero-gl" id="heroGl" aria-hidden="true"></canvas>
+        <div class="hero-shade" aria-hidden="true"></div>
+      </div>
+
+      <div class="hero-content">
+        <h1 class="name" aria-label="Luca, or Luna">
+          <button class="name-part" type="button" data-set="day" aria-label="Luca: show the city by day"><span class="name-inner">luca</span></button><span class="name-slash" aria-hidden="true">/</span><button class="name-part" type="button" data-set="night" aria-label="Luna: show the city by night"><span class="name-inner">luna</span></button>
+        </h1>
+        <nav class="menu" id="menu" aria-label="Sections">
+          <a href="#about" style="--i:0">about me</a>
+          <a href="#longevity" style="--i:1">longevity</a>
+          <a href="#atlas" style="--i:2">bird&rsquo;s-eye view</a>
+          <a href="#provincia" style="--i:3">provincia</a>
+          <a href="#accounts" style="--i:4">accounts</a>
+        </nav>
+      </div>
+
+      <!-- Right now: Discord status, Spotify song and game.
+           data-discord: your Discord user ID (Lanyard, see README). Empty = off.
+           data-listenbrainz: your ListenBrainz username, for "Last played". -->
+      <aside class="now panel" data-discord="607965500604940300" aria-label="Right now">
+        <p class="now-status" id="presence" hidden>
+          <span class="ds" aria-hidden="true">
+            <svg class="ds-logo" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+            <span class="ds-badge"><svg viewBox="0 0 10 10">
+              <mask id="dsIdle"><circle cx="5" cy="5" r="5" fill="#fff"/><circle cx="2.5" cy="2.5" r="3.75" fill="#000"/></mask>
+              <mask id="dsDnd"><circle cx="5" cy="5" r="5" fill="#fff"/><rect x="1.25" y="3.75" width="7.5" height="2.5" rx="1.25" fill="#000"/></mask>
+              <mask id="dsOffline"><circle cx="5" cy="5" r="5" fill="#fff"/><circle cx="5" cy="5" r="2.5" fill="#000"/></mask>
+              <circle class="ds-online" cx="5" cy="5" r="5"/>
+              <circle class="ds-idle" cx="5" cy="5" r="5" mask="url(#dsIdle)"/>
+              <circle class="ds-dnd" cx="5" cy="5" r="5" mask="url(#dsDnd)"/>
+              <circle class="ds-offline" cx="5" cy="5" r="5" mask="url(#dsOffline)"/>
+            </svg></span>
+          </span>
+          <span><b class="now-status-text">Online</b> on Discord</span>
+        </p>
+        <div class="np is-loading" id="np" data-listenbrainz="ETOI_LE">
+          <a class="np-track" target="_blank" rel="noopener">
+            <span class="np-art"><img alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer"></span>
+            <span class="np-text">
+              <span class="np-head"><svg class="np-src" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg><span class="np-label">Listening to</span><span class="np-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-when"></span></span>
+              <span class="np-title"></span><span class="np-artist"></span>
+            </span>
+          </a>
+        </div>
+        <div class="np gp is-loading" id="game" hidden>
+          <span class="np-track">
+            <span class="np-art"><img alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer"><svg class="gp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7.5h9.6a4.8 4.8 0 0 1 4.6 6.2l-.9 3.1a2.5 2.5 0 0 1-4.3 1L14.4 15.5H9.6l-1.8 2.3a2.5 2.5 0 0 1-4.3-1l-.9-3.1a4.8 4.8 0 0 1 4.6-6.2Z"/><path d="M7.5 10v3.4M5.8 11.7h3.4"/><circle cx="15.6" cy="11" r=".9"/><circle cx="17.6" cy="13" r=".9"/></svg></span>
+            <span class="np-text">
+              <span class="np-head"><span class="np-label">Playing</span><span class="gp-dot" aria-hidden="true"></span><span class="np-when"></span></span>
+              <span class="np-title"></span><span class="np-artist"></span>
+            </span>
+          </span>
+        </div>
+      </aside>
+
+      <div class="hero-foot">
+        <p class="keys" aria-hidden="true"><kbd>&uarr;</kbd><kbd>&darr;</kbd> choose <kbd>enter</kbd> go <kbd>T</kbd> chat</p>
+        <p class="caption"><span class="caption-place">Longevity</span><span class="caption-time" data-when="day">late afternoon</span><span class="caption-time" data-when="night">after dark</span></p>
+      </div>
+    </section>
+
+    <section class="section about" id="about">
+      <div class="wrap about-wrap">
+        <h2 class="display">Hi, I&rsquo;m Luca/Luna</h2>
+        <div class="about-body">
+          <p>I build in Minecraft and hunt bugs. I mostly play on 2b2t and with friends.</p>
+          <p>Longevity is the biggest base I&rsquo;ve built in creative mode. All the pictures of it on this site are rendered from its schematic. Next up is <a href="#provincia">Provincia</a>, an ancient Rome build for 2b2t.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section longevity" id="longevity">
+      <div class="wrap">
+        <div class="head">
+          <h2 class="display">Longevity</h2>
+          <p class="intro">There&rsquo;s a walled city in the middle, and every house in it is furnished. The harbour, the wheat fields and bigger builds like the Colosseum and the Ark of Life are spread out around it.</p>
+        </div>
+
+        <dl class="stats">
+          <div class="stat panel"><dt>Blocks placed</dt><dd>10,321,859</dd></div>
+          <div class="stat panel"><dt>Size in blocks</dt><dd><span>2,266</span><span class="x">&times;</span><span>2,305</span></dd></div>
+          <div class="stat panel"><dt>Furnished houses</dt><dd>1,644</dd></div>
+          <div class="stat panel"><dt>Different items</dt><dd>383</dd></div>
+        </dl>
+
+        <div class="gallery">
+          <figure class="shot panel">
+            <div class="frame"><img src="/assets/img/g-tree-1200.webp" srcset="/assets/img/g-tree-1200.webp 1200w, /assets/img/g-tree-1800.webp 1800w" sizes="(min-width: 900px) 62vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="The Tree of Life growing out of the Core, ringed by a floating wall, with airships moored at its piers above the green dome."></div>
+            <figcaption>
+              <span class="shot-title">The Tree of Life</span>
+              <span class="coords">X 0 &middot; Z 0</span>
+              <p>It grows out of the Core, above the Dome and inside the Ring Wall. Four airships dock at its piers: the Kestrel, Osprey, Swift and Albatross.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot panel">
+            <div class="frame"><img src="/assets/img/g-isle-960.webp" srcset="/assets/img/g-isle-960.webp 960w, /assets/img/g-isle-1440.webp 1440w" sizes="(min-width: 900px) 32vw, 100vw" width="1440" height="1800" loading="lazy" decoding="async" alt="The Isle of Time: a white clock tower on a small island, with twelve smaller islands hanging from chains around it."></div>
+            <figcaption>
+              <span class="shot-title">The Isle of Time</span>
+              <span class="coords">X 520 &middot; Z &minus;760</span>
+              <p>The clock tower is over 200 blocks tall. Twelve isles, one for each hour, hang around it on chains. Among them are a sundial, an hourglass, a water clock and a bell.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot panel">
+            <div class="frame"><img src="/assets/img/g-harbour-1200.webp" srcset="/assets/img/g-harbour-1200.webp 1200w, /assets/img/g-harbour-1800.webp 1800w" sizes="(min-width: 900px) 48vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="Tall ships moored along wooden piers in the harbour, with a striped lighthouse and the town behind."></div>
+            <figcaption>
+              <span class="shot-title">The Harbour</span>
+              <span class="coords">X 331 &middot; Z &minus;260</span>
+              <p>Ships moored along the quays and piers. There are sea forts, beacon towers and bell towers too.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot panel">
+            <div class="frame"><img src="/assets/img/g-sky-1200.webp" srcset="/assets/img/g-sky-1200.webp 1200w, /assets/img/g-sky-1800.webp 1800w" sizes="(min-width: 900px) 48vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="A castle on a floating island with hot air balloons around it, high above an aqueduct and farmland."></div>
+            <figcaption>
+              <span class="shot-title">The Sky Kingdom</span>
+              <span class="coords">X 123 &middot; Z 878</span>
+              <p>It floats between Y&nbsp;170 and Y&nbsp;310. The only part touching the ground is the pool its waterfall lands in.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot panel">
+            <div class="frame"><img src="/assets/img/g-moon-1200.webp" srcset="/assets/img/g-moon-1200.webp 1200w, /assets/img/g-moon-1800.webp 1800w" sizes="(min-width: 900px) 48vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="The Moon Shrine at night: a ring of white columns around a crescent-topped spire, lit by lanterns inside a walled garden."></div>
+            <figcaption>
+              <span class="shot-title">The Moon Shrine</span>
+              <span class="coords">X &minus;791 &middot; Z 0</span>
+              <p>The Temple of the Moon has a moonwell with quartz benches and eight soul lanterns around it. Each of its six round gardens is a different phase of the moon.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="shot panel">
+            <div class="frame"><img src="/assets/img/g-ark-1200.webp" srcset="/assets/img/g-ark-1200.webp 1200w, /assets/img/g-ark-1800.webp 1800w" sizes="(min-width: 900px) 48vw, 100vw" width="1800" height="1200" loading="lazy" decoding="async" alt="The Ark of Life: a round white structure standing in the sea on pillars, ringed by coloured bands, with a garden tower at its centre."></div>
+            <figcaption>
+              <span class="shot-title">The Ark of Life</span>
+              <span class="coords">X 771 &middot; Z 680</span>
+              <p>It&rsquo;s out at sea at the end of the Bridge of Worlds. You go up through it in water lifts.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section atlas" id="atlas">
+      <div class="wrap">
+        <div class="head">
+          <h2 class="display">Bird&rsquo;s-eye view</h2>
+          <p class="intro">This is all of Longevity from straight above, one pixel per block. X and Z count from the Core at 0,&nbsp;0. Click a place in the list to find it on the map.</p>
+        </div>
+        <div class="atlas-grid">
+          <div class="map panel" id="map">
+            <img src="/assets/img/map-1600.webp" srcset="/assets/img/map-1600.webp 1600w, /assets/img/map-2266.webp 2266w" sizes="(min-width: 900px) 60vw, 100vw" width="2266" height="2305" loading="lazy" decoding="async" alt="Top-down view of the whole of Longevity: the walled city in the middle, the harbour and sea to the east, fields, villages and landmarks all around.">
+            <div class="pins" id="pins" aria-hidden="true"></div>
+            <span class="map-xy" id="mapXY" aria-hidden="true"></span>
+          </div>
+          <ul class="places panel" id="places"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section provincia" id="provincia">
+      <div class="wrap">
+        <div class="head">
+          <h2 class="display prov-title" aria-label="Provincia"><span class="prov-letters" aria-hidden="true"><span style="--i:0">P</span><span style="--i:1">R</span><span style="--i:2">O</span><span style="--i:3">V</span><span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">C</span><span style="--i:7">I</span><span style="--i:8">A</span></span></h2>
+          <p class="prov-sub">Mega Base <span aria-hidden="true">&middot;</span> in progress <span aria-hidden="true">&middot;</span> <span class="roman" id="romanYear" title="This year, in Roman numerals">MMXXVI</span></p>
+          <p class="intro">My next build. It&rsquo;s based on ancient Rome and it&rsquo;s going on 2b2t.</p>
+        </div>
+
+        <div class="prov-grid">
+          <figure class="temple panel reveal">
+            <svg viewBox="0 0 640 400" role="img" aria-labelledby="templeCap">
+            <path class="draw" pathLength="1" style="--d:0.00" d="M24 372H616"/>
+            <path class="draw" pathLength="1" style="--d:0.15" d="M96 372H544V352H96Z"/>
+            <path class="draw" pathLength="1" style="--d:0.30" d="M108 352H532V336H108Z"/>
+            <path class="draw" pathLength="1" style="--d:0.45" d="M120 336H520V322H120Z"/>
+            <path class="draw" pathLength="1" style="--d:0.65" d="M136 322H174V312H136Z"/>
+            <path class="draw" pathLength="1" style="--d:0.80" d="M140 312L142 150M168 150L170 312"/>
+            <path class="draw fine" pathLength="1" style="--d:1.10" d="M150 306V156M160 306V156"/>
+            <path class="draw" pathLength="1" style="--d:1.40" d="M135 150H175V138H135Z"/>
+            <path class="draw" pathLength="1" style="--d:1.50" d="M132 138H178V134H132Z"/>
+            <path class="draw" pathLength="1" style="--d:0.74" d="M202 322H240V312H202Z"/>
+            <path class="draw" pathLength="1" style="--d:0.89" d="M206 312L208 150M234 150L236 312"/>
+            <path class="draw fine" pathLength="1" style="--d:1.19" d="M216 306V156M226 306V156"/>
+            <path class="draw" pathLength="1" style="--d:1.49" d="M201 150H241V138H201Z"/>
+            <path class="draw" pathLength="1" style="--d:1.59" d="M198 138H244V134H198Z"/>
+            <path class="draw" pathLength="1" style="--d:0.83" d="M268 322H306V312H268Z"/>
+            <path class="draw" pathLength="1" style="--d:0.98" d="M272 312L274 150M300 150L302 312"/>
+            <path class="draw fine" pathLength="1" style="--d:1.28" d="M282 306V156M292 306V156"/>
+            <path class="draw" pathLength="1" style="--d:1.58" d="M267 150H307V138H267Z"/>
+            <path class="draw" pathLength="1" style="--d:1.68" d="M264 138H310V134H264Z"/>
+            <path class="draw" pathLength="1" style="--d:0.92" d="M334 322H372V312H334Z"/>
+            <path class="draw" pathLength="1" style="--d:1.07" d="M338 312L340 150M366 150L368 312"/>
+            <path class="draw fine" pathLength="1" style="--d:1.37" d="M348 306V156M358 306V156"/>
+            <path class="draw" pathLength="1" style="--d:1.67" d="M333 150H373V138H333Z"/>
+            <path class="draw" pathLength="1" style="--d:1.77" d="M330 138H376V134H330Z"/>
+            <path class="draw" pathLength="1" style="--d:1.01" d="M400 322H438V312H400Z"/>
+            <path class="draw" pathLength="1" style="--d:1.16" d="M404 312L406 150M432 150L434 312"/>
+            <path class="draw fine" pathLength="1" style="--d:1.46" d="M414 306V156M424 306V156"/>
+            <path class="draw" pathLength="1" style="--d:1.76" d="M399 150H439V138H399Z"/>
+            <path class="draw" pathLength="1" style="--d:1.86" d="M396 138H442V134H396Z"/>
+            <path class="draw" pathLength="1" style="--d:1.10" d="M466 322H504V312H466Z"/>
+            <path class="draw" pathLength="1" style="--d:1.25" d="M470 312L472 150M498 150L500 312"/>
+            <path class="draw fine" pathLength="1" style="--d:1.55" d="M480 306V156M490 306V156"/>
+            <path class="draw" pathLength="1" style="--d:1.85" d="M465 150H505V138H465Z"/>
+            <path class="draw" pathLength="1" style="--d:1.95" d="M462 138H508V134H462Z"/>
+            <path class="draw" pathLength="1" style="--d:1.75" d="M118 134H522V112H118Z"/>
+            <path class="draw" pathLength="1" style="--d:1.90" d="M118 112H522V84H118Z"/>
+            <path class="draw" pathLength="1" style="--d:2.05" d="M108 84H532V76H108Z"/>
+            <path class="draw" pathLength="1" style="--d:2.20" d="M108 76L320 20L532 76"/>
+            <path class="draw fine" pathLength="1" style="--d:2.45" d="M169.6 68L320 28.3L470.4 68Z"/>
+            <text class="frieze" x="320" y="103.5" text-anchor="middle">PROVINCIA</text>
+            </svg>
+            <figcaption id="templeCap">Only a sketch for now. I&rsquo;ll add screenshots once it&rsquo;s on the server.</figcaption>
+          </figure>
+
+          <aside class="server panel" id="live" aria-label="2b2t right now">
+            <p class="server-label">2b2t right now</p>
+            <div class="server-top">
+              <span class="server-icon" aria-hidden="true"><img alt="" width="64" height="64" hidden><span>2b</span></span>
+              <div class="server-id">
+                <p class="server-name">2b2t.org</p>
+                <p class="server-motd">Running since 2010</p>
+              </div>
+              <span class="server-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <dl class="server-stats">
+              <div><dt>Players online</dt><dd data-live="online">&ndash;</dd></div>
+              <div><dt>In the queue</dt><dd data-live="queue">&ndash;</dd></div>
+            </dl>
+            <p class="live-src">Updated every minute from api.2b2t.vc and mcsrvstat.us</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section accounts" id="accounts">
+      <div class="wrap">
+        <div class="head">
+          <h2 class="display">My accounts</h2>
+          <p class="intro">Drag to spin them. Click or tap one to make it wave.</p>
+        </div>
+
+        <div class="skins">
+          <article class="skin panel" data-account="Luna_Noctiluca" data-uuid="b120c1e2-0ef0-45b4-8a8e-0a04ebfdf1b3" data-model="slim" data-cape="true">
+            <div class="skin-stage">
+              <span class="skin-tag" aria-hidden="true">Luna_Noctiluca</span>
+              <canvas class="skin-gl" tabindex="0" role="img" aria-label="Luna_Noctiluca&rsquo;s skin in 3D. Drag or use the arrow keys to turn it, press Enter to wave."></canvas>
+            </div>
+            <div class="skin-meta">
+              <h3 class="skin-name sr">Luna_Noctiluca</h3>
+              <p class="skin-tags" data-tags></p>
+              <p class="skin-links">
+                <a href="https://namemc.com/profile/Luna_Noctiluca" target="_blank" rel="noopener">NameMC<svg class="px-icon i-out" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM5 1h2v1h-2zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z"/></svg></a>
+                <button type="button" class="copy" data-copy="Luna_Noctiluca"><svg class="px-icon i-copy" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM2 1h1v1h-1zM6 1h1v1h-1zM0 2h5v1h-5zM6 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h5v1h-5z"/></svg><svg class="px-icon i-done" viewBox="0 0 7 7" aria-hidden="true"><path d="M6 1h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z"/></svg><span>Copy name</span></button>
+              </p>
+            </div>
+          </article>
+          <article class="skin panel" data-account="Buy_Minecraft" data-uuid="c7e4901e-b2b8-448a-a683-d25bfe66bb15" data-model="slim" data-cape="true">
+            <div class="skin-stage">
+              <span class="skin-tag" aria-hidden="true">Buy_Minecraft</span>
+              <canvas class="skin-gl" tabindex="0" role="img" aria-label="Buy_Minecraft&rsquo;s skin in 3D. Drag or use the arrow keys to turn it, press Enter to wave."></canvas>
+            </div>
+            <div class="skin-meta">
+              <h3 class="skin-name sr">Buy_Minecraft</h3>
+              <p class="skin-tags" data-tags></p>
+              <p class="skin-links">
+                <a href="https://namemc.com/profile/Buy_Minecraft" target="_blank" rel="noopener">NameMC<svg class="px-icon i-out" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM5 1h2v1h-2zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z"/></svg></a>
+                <button type="button" class="copy" data-copy="Buy_Minecraft"><svg class="px-icon i-copy" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM2 1h1v1h-1zM6 1h1v1h-1zM0 2h5v1h-5zM6 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h5v1h-5z"/></svg><svg class="px-icon i-done" viewBox="0 0 7 7" aria-hidden="true"><path d="M6 1h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z"/></svg><span>Copy name</span></button>
+              </p>
+            </div>
+          </article>
+          <article class="skin panel" data-account="ImNotThatSmall" data-uuid="bd54a3b1-dfd5-4e8a-a18d-b9f714f99a29" data-model="slim" data-cape="false">
+            <div class="skin-stage">
+              <span class="skin-tag" aria-hidden="true">ImNotThatSmall</span>
+              <canvas class="skin-gl" tabindex="0" role="img" aria-label="ImNotThatSmall&rsquo;s skin in 3D. Drag or use the arrow keys to turn it, press Enter to wave."></canvas>
+            </div>
+            <div class="skin-meta">
+              <h3 class="skin-name sr">ImNotThatSmall</h3>
+              <p class="skin-tags" data-tags></p>
+              <p class="skin-links">
+                <a href="https://namemc.com/profile/ImNotThatSmall" target="_blank" rel="noopener">NameMC<svg class="px-icon i-out" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM5 1h2v1h-2zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z"/></svg></a>
+                <button type="button" class="copy" data-copy="ImNotThatSmall"><svg class="px-icon i-copy" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM2 1h1v1h-1zM6 1h1v1h-1zM0 2h5v1h-5zM6 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h5v1h-5z"/></svg><svg class="px-icon i-done" viewBox="0 0 7 7" aria-hidden="true"><path d="M6 1h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z"/></svg><span>Copy name</span></button>
+              </p>
+            </div>
+          </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <details class="bugs panel" id="bugs">
+        <summary>
+          <span class="bugs-title">Bugs found <b data-bug-count>0/8</b></span>
+          <span class="bugs-sub">I hid eight of them on this page. Open this for hints.</span>
+        </summary>
+        <ol class="bug-grid" id="bugGrid"></ol>
+        <button type="button" class="forget" id="bugForget" hidden>Forget the bugs I found</button>
+      </details>
+      <!-- Add your links here, for example:
+      <ul class="foot-links">
+        <li><a href="https://youtube.com/@you">YouTube</a></li>
+      </ul>
+      -->
+      <div class="foot-row">
+        <span>&copy; <span id="year">2026</span> lucaluna.xyz</span>
+        <button type="button" class="chat-open" id="chatOpen">Press <kbd>T</kbd> to chat</button>
+        <a href="#top">Back to the top</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="chat" id="chat">
+    <ol class="chat-log" id="chatLog" aria-live="polite"></ol>
+    <form class="chat-form" id="chatForm" autocomplete="off">
+      <label class="sr" for="chatInput">Chat</label>
+      <input id="chatInput" type="text" maxlength="200" spellcheck="false" autocapitalize="off" enterkeyhint="send" placeholder="Try /help">
+    </form>
+  </div>
+</body>
+</html>

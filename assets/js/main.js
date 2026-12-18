@@ -3,6 +3,11 @@
   'use strict';
 
   const root = document.documentElement;
+  // French at /, English at /en/: everything this script writes follows the page's lang.
+  const FR = (root.lang || '').toLowerCase().startsWith('fr');
+  const L = (en, fr) => (FR ? fr : en);
+  const NB = '\u00a0';  // French puts a space before : and these
+  const NNB = '\u202f'; // ... and a thin one before ! and ?
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const $ = (s, el = document) => el.querySelector(s);
@@ -25,10 +30,12 @@
   // 6 January 2000, 18:14 UTC. Close enough to name the phase (within about half a day).
   const moonAge = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1 + 1) % 1;
   const moonName = (() => {
-    const exact = [[0, 'new moon'], [0.25, 'first quarter'], [0.5, 'full moon'], [0.75, 'last quarter'], [1, 'new moon']]
+    const exact = [[0, L('new moon', 'nouvelle lune')], [0.25, L('first quarter', 'premier quartier')], [0.5, L('full moon', 'pleine lune')],
+      [0.75, L('last quarter', 'dernier quartier')], [1, L('new moon', 'nouvelle lune')]]
       .find(([at]) => Math.abs(moonAge - at) < 0.034); // within a day
     if (exact) return exact[1];
-    return moonAge < 0.25 ? 'waxing crescent' : moonAge < 0.5 ? 'waxing gibbous' : moonAge < 0.75 ? 'waning gibbous' : 'waning crescent';
+    return moonAge < 0.25 ? L('waxing crescent', 'premier croissant') : moonAge < 0.5 ? L('waxing gibbous', 'lune gibbeuse croissante')
+      : moonAge < 0.75 ? L('waning gibbous', 'lune gibbeuse décroissante') : L('waning crescent', 'dernier croissant');
   })();
   const moonLit = $('#moonLit');
   if (moonLit) {
@@ -57,8 +64,10 @@
   function syncSwitch() {
     const night = getMode() === 'night';
     switchBtn.setAttribute('aria-pressed', String(night));
-    switchBtn.setAttribute('aria-label', night ? `Switch to day (the moon tonight: ${moonName})` : 'Switch to night');
-    if (moonTip) moonTip.textContent = night ? `${moonName} tonight` : 'night mode';
+    switchBtn.setAttribute('aria-label', night
+      ? L(`Switch to day (the moon tonight: ${moonName})`, `Passer en mode jour (la lune ce soir${NB}: ${moonName})`)
+      : L('Switch to night', 'Passer en mode nuit'));
+    if (moonTip) moonTip.textContent = night ? L(`${moonName} tonight`, `${moonName} ce soir`) : L('night mode', 'mode nuit');
   }
 
   switchBtn.addEventListener('click', () => setMode(getMode() === 'night' ? 'day' : 'night'));
@@ -226,7 +235,7 @@
       const d = new Image();
       d.decoding = 'async';
       d.onload = () => { if (layout === which && upload('depth', 2, d)) draw(true); };
-      d.src = which === 'p' ? 'assets/img/hero-p-depth.webp' : 'assets/img/hero-depth.webp';
+      d.src = which === 'p' ? '/assets/img/hero-p-depth.webp' : '/assets/img/hero-depth.webp';
     };
 
     const onImage = (key, unit, img) => {
@@ -428,23 +437,23 @@
 
   // Centres in schematic blocks (2266 x 2305); in-game X/Z are counted from the Core.
   const PLACES = [
-    ['The Tree of Life', 1303, 1138],
-    ['Cathedral', 1201, 1530],
-    ['Market Square', 998, 1448],
-    ['The Harbour', 1634, 878],
-    ['Lantern Keeper', 1911, 848],
-    ['Isle of Time', 1824, 378],
-    ['Bridge of Worlds', 1662, 1818],
-    ['Ark of Life', 2074, 1818],
-    ['Sky Kingdom', 1426, 2016],
-    ['Citadel', 1092, 1992],
-    ['Kingdom of the Crag', 587, 1986],
-    ['Observatory', 294, 1798],
-    ['Great Vault', 504, 1618],
-    ['Moon Shrine', 512, 1138],
-    ['Colosseum', 544, 585],
-    ['Heart of the World', 400, 360],
-    ['Equilibrium Gardens', 802, 506],
+    [L('The Tree of Life', 'L\u2019Arbre de Vie'), 1303, 1138],
+    [L('Cathedral', 'Cathédrale'), 1201, 1530],
+    [L('Market Square', 'Place du Marché'), 998, 1448],
+    [L('The Harbour', 'Le Port'), 1634, 878],
+    [L('Lantern Keeper', 'Gardien des Lanternes'), 1911, 848],
+    [L('Isle of Time', 'Île du Temps'), 1824, 378],
+    [L('Bridge of Worlds', 'Pont des Mondes'), 1662, 1818],
+    [L('Ark of Life', 'Arche de Vie'), 2074, 1818],
+    [L('Sky Kingdom', 'Royaume céleste'), 1426, 2016],
+    [L('Citadel', 'Citadelle'), 1092, 1992],
+    [L('Kingdom of the Crag', 'Royaume du Rocher'), 587, 1986],
+    [L('Observatory', 'Observatoire'), 294, 1798],
+    [L('Great Vault', 'Grande Chambre forte'), 504, 1618],
+    [L('Moon Shrine', 'Sanctuaire de la Lune'), 512, 1138],
+    [L('Colosseum', 'Colisée'), 544, 585],
+    [L('Heart of the World', 'Cœur du Monde'), 400, 360],
+    [L('Equilibrium Gardens', 'Jardins de l\u2019Équilibre'), 802, 506],
   ];
   const SW = 2266, SL = 2305, CX = 1303, CZ = 1138;
 
@@ -550,7 +559,8 @@
 
   /* ------------------------------------------------------- 2b2t, live */
 
-  const fmtN = (n) => Math.round(n).toLocaleString('en-US');
+  // French groups thousands with a thin space, which the pixel font draws too thin to see: use a full one.
+  const fmtN = (n) => Math.round(n).toLocaleString(L('en-US', 'fr-FR')).replace(/\u202f/g, '\u00a0');
   const getJSON = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
   const liveState = { online: null, queue: null, icon: '', at: 0 };
 
@@ -619,10 +629,11 @@
   // Lanyard (free) mirrors a Discord presence over a WebSocket: the Spotify song and the game,
   // the moment they change. ListenBrainz (free) keeps Spotify history, for "Last played".
   // Set data-discord on .now to a Discord user ID, and data-listenbrainz on #np to a username.
-  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  // French is longer, so it gets the short form ("il y a 7 h") to keep the card's top line on one line.
+  const rtf = new Intl.RelativeTimeFormat(L('en', 'fr'), { numeric: 'auto', style: L('long', 'short') });
   const ago = (sec) => {
     const min = (Date.now() / 1000 - sec) / 60;
-    if (min < 1) return 'just now';
+    if (min < 1) return L('just now', '\u00e0 l\u2019instant');
     if (min < 60) return rtf.format(-Math.round(min), 'minute');
     if (min < 60 * 24) return rtf.format(-Math.round(min / 60), 'hour');
     const days = min / 1440;
@@ -771,7 +782,7 @@
       playing = t.playing;
       playedAt = t.at;
       el.classList.toggle('is-playing', playing);
-      label.textContent = playing ? 'Listening to' : 'Last played';
+      label.textContent = playing ? L('Listening to', 'En écoute') : L('Last played', 'Dernière écoute');
       paintWhen();
 
       const id = `${t.by}\n${t.name}`;
@@ -784,7 +795,7 @@
         title.textContent = t.name;
         artist.textContent = t.by;
         link.href = t.url || `https://open.spotify.com/search/${encodeURIComponent(`${t.name} ${t.by}`)}`;
-        link.setAttribute('aria-label', `${t.name} by ${t.by}, on Spotify`);
+        link.setAttribute('aria-label', L(`${t.name} by ${t.by}, on Spotify`, `${t.name} de ${t.by}, sur Spotify`));
         el.classList.toggle('no-art', !art);
         if (art) img.src = art; else img.removeAttribute('src');
       });
@@ -809,7 +820,10 @@
   // One line at the top of the "right now" card, with Discord's own status icons. Hidden while Lanyard can't be reached.
   function statusSign(el) {
     const text = $('.now-status-text', el);
-    const WORDS = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline' };
+    // Discord's own names for each status, in English and in French.
+    const WORDS = FR
+      ? { online: 'En ligne', idle: 'Inactif', dnd: 'Ne pas déranger', offline: 'Hors ligne' }
+      : { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline' };
     return (p) => {
       const st = p && WORDS[p.discord_status] ? p.discord_status : '';
       el.hidden = !st;
@@ -830,6 +844,7 @@
 
     const forHow = (ms) => {
       const m = Math.max(1, Math.round(ms / 60000));
+      if (FR) return m < 60 ? `depuis ${m}${NB}min` : `depuis ${Math.floor(m / 60)}${NB}h${m % 60 ? ` ${m % 60}${NB}min` : ''}`;
       return m < 60 ? `for ${m} min` : `for ${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`;
     };
     const paint = () => { when.textContent = since ? forHow(Date.now() - since) : endAt ? ago(endAt / 1000) : ''; };
@@ -883,7 +898,7 @@
       const first = el.hidden || !shown;
       el.hidden = false;
       el.classList.toggle('is-playing', !!g);
-      label.textContent = g ? 'Playing' : 'Last game';
+      label.textContent = g ? L('Playing', 'En jeu') : L('Last game', 'Dernier jeu');
       paint();
       const id = `${name}\n${icon}`;
       if (id === shown) return;
@@ -915,10 +930,22 @@
       let ok = false;
       try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch (e) { ok = false; }
       const text = $('span', b) || b;
-      text.textContent = ok ? 'Copied' : 'Copy failed';
+      text.textContent = ok ? L('Copied', 'Copié') : L('Copy failed', 'Échec de la copie');
       b.classList.toggle('is-done', ok);
       clearTimeout(b._t);
-      b._t = setTimeout(() => { text.textContent = 'Copy name'; b.classList.remove('is-done'); }, 1600);
+      b._t = setTimeout(() => { text.textContent = L('Copy name', 'Copier le pseudo'); b.classList.remove('is-done'); }, 1600);
+    });
+  });
+
+  /* ------------------------------------------------------- FR / EN */
+
+  // Remember the choice (the French page sends people who chose English to /en/),
+  // and open the other language at the section that's on screen now.
+  $$('[data-lang]').forEach((a) => {
+    a.addEventListener('click', () => {
+      try { localStorage.setItem('lang', a.dataset.lang); } catch (e) { /* private mode */ }
+      const here = $$('main > section[id], footer [id="bugs"]').filter((s) => s.getBoundingClientRect().top <= innerHeight * 0.4).pop();
+      a.href = a.getAttribute('href').split('#')[0] + (here && here.id !== 'top' ? `#${here.id}` : '');
     });
   });
 
@@ -931,7 +958,7 @@
   const chatOpenBtn = $('#chatOpen');
 
   if (chat && chatLog && chatForm && chatInput) {
-    if (chatOpenBtn && !finePointer) chatOpenBtn.textContent = 'Open chat';
+    if (chatOpenBtn && !finePointer) chatOpenBtn.textContent = L('Open chat', 'Ouvrir le chat');
     const sent = [];
     let back = -1;
     let typed = '';
@@ -956,7 +983,7 @@
       chatInput.value = prefill || '';
       back = -1;
       chatInput.focus({ preventScroll: true });
-      if (!chatLog.children.length) say('Type /help for commands.', 'c-muted');
+      if (!chatLog.children.length) say(L('Type /help for commands.', 'Tape /help pour voir les commandes.'), 'c-muted');
     };
     const closeChat = () => {
       open = false;
@@ -966,11 +993,13 @@
     };
     chatInput.addEventListener('focus', () => { if (!open) { open = true; chat.classList.add('is-open'); } });
 
-    const norm = (s) => s.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    // Lower case, no accents, no "the", "le", "la", "les" or "l'" in front.
+    const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|le|la|les|l) /, '');
     const go = (el, block = 'start') => { if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block }); };
     const SECTIONS = {
       spawn: '#top', top: '#top', home: '#top', about: '#about', longevity: '#longevity',
       atlas: '#atlas', map: '#atlas', provincia: '#provincia', rome: '#provincia', '2b2t': '#live', accounts: '#accounts', skins: '#accounts',
+      accueil: '#top', 'a propos': '#about', carte: '#atlas', comptes: '#accounts',
     };
     const findPlace = (q) => {
       const n = norm(q);
@@ -985,64 +1014,64 @@
 
     const commands = {
       help() {
-        say([['Commands', 'c-name']]);
-        say('/time set day  or  /time set night');
-        say('/tp <place>      try /tp harbour');
-        say('/wave [account]  try /wave luna');
-        say('/queue           2b2t, right now');
-        say('/bugs            how many you\u2019ve found');
+        say([[L('Commands', 'Commandes'), 'c-name']]);
+        say(L('/time set day  or  /time set night', '/time set day  ou  /time set night'));
+        say(L('/tp <place>      try /tp harbour', '/tp <lieu>       essaie /tp port'));
+        say(L('/wave [account]  try /wave luna', '/wave [compte]   essaie /wave luna'));
+        say(L('/queue           2b2t, right now', '/queue           2b2t en ce moment'));
+        say(L('/bugs            how many you\u2019ve found', '/bugs            combien tu en as trouvé'));
       },
       time(args) {
-        if (args[0] !== 'set' || !args[1]) { say('Usage: /time set day | night', 'c-err'); return; }
+        if (args[0] !== 'set' || !args[1]) { say(L('Usage: /time set day | night', `Utilisation${NB}: /time set day | night`), 'c-err'); return; }
         const a = args[1];
         let mode = null;
-        if (a === 'day' || a === 'noon') mode = 'day';
-        else if (a === 'night' || a === 'midnight') mode = 'night';
+        if (a === 'day' || a === 'noon' || a === 'jour') mode = 'day';
+        else if (a === 'night' || a === 'midnight' || a === 'nuit') mode = 'night';
         else if (/^\d+$/.test(a)) { const t = Number(a) % 24000; mode = t >= 13000 && t < 23000 ? 'night' : 'day'; }
-        if (!mode) { say(`That isn't a time: ${a}`, 'c-err'); return; }
+        if (!mode) { say(L(`That isn't a time: ${a}`, `Ce n\u2019est pas une heure${NB}: ${a}`), 'c-err'); return; }
         setMode(mode);
-        say(`Set the time to ${a}`, 'c-muted');
+        say(L(`Set the time to ${a}`, `Heure réglée sur ${a}`), 'c-muted');
       },
       tp(args) {
         const q = args.join(' ');
-        if (!q) { say('Usage: /tp <place>. Try harbour, isle of time, ark or provincia.', 'c-err'); return; }
+        if (!q) { say(L('Usage: /tp <place>. Try harbour, isle of time, ark or provincia.', `Utilisation${NB}: /tp <lieu>. Essaie port, île du temps, arche ou provincia.`), 'c-err'); return; }
         const key = norm(q);
-        if (SECTIONS[key]) { go($(SECTIONS[key])); say(`Teleported to ${key}`, 'c-muted'); return; }
+        if (SECTIONS[key]) { go($(SECTIONS[key])); say(L(`Teleported to ${key}`, `Téléportation vers ${key}`), 'c-muted'); return; }
         if (/^~?0 (~?0 )?~?0$/.test(key) || key === '0 0') {
           go(map, 'center');
           setTimeout(() => { if (atlasFocus) atlasFocus(0); }, reduceMotion ? 0 : 750);
-          say('Teleported to 0, 0: the Core, under the Tree of Life', 'c-muted');
+          say(L('Teleported to 0, 0: the Core, under the Tree of Life', `Téléportation en 0, 0${NB}: le Noyau, sous l\u2019Arbre de Vie`), 'c-muted');
           found('origin');
           return;
         }
         const i = findPlace(q);
-        if (i < 0 || !map) { say(`There's nowhere called "${q}". Try /tp harbour`, 'c-err'); return; }
+        if (i < 0 || !map) { say(L(`There's nowhere called "${q}". Try /tp harbour`, `Aucun lieu ne s\u2019appelle «${NB}${q}${NB}». Essaie /tp port`), 'c-err'); return; }
         const [name, sx, sz] = PLACES[i];
         go(map, 'center');
         setTimeout(() => { if (atlasFocus) atlasFocus(i); }, reduceMotion ? 0 : 750);
-        say(`Teleported to ${name} (X ${num(sx - CX)}, Z ${num(sz - CZ)})`, 'c-muted');
+        say(`${L('Teleported to', 'Téléportation vers')} ${name} (X ${num(sx - CX)}, Z ${num(sz - CZ)})`, 'c-muted');
       },
       wave(args) {
         const q = (args[0] || '').toLowerCase();
         const who = q ? accounts.find((a) => a.toLowerCase().startsWith(q)) || accounts.find((a) => a.toLowerCase().includes(q)) : '';
-        if (q && !who) { say(`No account called "${args[0]}". Try ${accounts.join(', ')}`, 'c-err'); return; }
+        if (q && !who) { say(L(`No account called "${args[0]}". Try ${accounts.join(', ')}`, `Aucun compte ne s\u2019appelle «${NB}${args[0]}${NB}». Essaie ${accounts.join(', ')}`), 'c-err'); return; }
         const target = who ? $(`[data-account="${who}"]`) : $('#accounts .skins');
         go(target, 'center');
         setTimeout(() => window.dispatchEvent(new CustomEvent('skin:wave', { detail: who || '' })), reduceMotion ? 0 : 800);
-        say(who ? `${who} waves` : 'Everyone waves', 'c-muted');
+        say(who ? L(`${who} waves`, `${who} fait coucou`) : L('Everyone waves', 'Tout le monde fait coucou'), 'c-muted');
       },
       queue() {
         fetchLive().then((s) => {
-          if (s.queue === null && s.online === null) { say("Couldn't reach 2b2t right now.", 'c-err'); return; }
+          if (s.queue === null && s.online === null) { say(L("Couldn't reach 2b2t right now.", 'Impossible de joindre 2b2t pour le moment.'), 'c-err'); return; }
           const parts = [];
-          if (s.online !== null) parts.push(`${fmtN(s.online)} online`);
-          if (s.queue !== null) parts.push(`${fmtN(s.queue)} in the queue`);
-          say(`2b2t: ${parts.join(', ')}.`);
+          if (s.online !== null) parts.push(L(`${fmtN(s.online)} online`, `${fmtN(s.online)} en ligne`));
+          if (s.queue !== null) parts.push(L(`${fmtN(s.queue)} in the queue`, `${fmtN(s.queue)} dans la file d\u2019attente`));
+          say(`2b2t${L('', NB)}: ${parts.join(', ')}.`);
         });
       },
-      seed() { say('Nice try.', 'c-muted'); found('seed'); },
+      seed() { say(L('Nice try.', 'Bien essayé.'), 'c-muted'); found('seed'); },
       bugs() {
-        say(`${foundCount()}/${BUGS.length} bugs found.`, 'c-muted');
+        say(L(`${foundCount()}/${BUGS.length} bugs found.`, `${foundCount()}/${BUGS.length} bugs trouvés.`), 'c-muted');
         const list = $('#bugs');
         if (list) list.open = true;
         go(list, 'center');
@@ -1062,9 +1091,9 @@
         const [cmd, ...args] = text.slice(1).split(/\s+/);
         const fn = Object.prototype.hasOwnProperty.call(commands, cmd.toLowerCase()) ? commands[cmd.toLowerCase()] : null;
         if (fn) fn(args.map((a) => a.toLowerCase()));
-        else say(`Unknown command: /${cmd}. Try /help`, 'c-err');
+        else say(L(`Unknown command: /${cmd}. Try /help`, `Commande inconnue${NB}: /${cmd}. Essaie /help`), 'c-err');
       } else {
-        say([['<you> ', 'c-name'], [text]]);
+        say([[L('<you> ', '<toi> '), 'c-name'], [text]]);
       }
     });
 
@@ -1090,7 +1119,16 @@
   /* -------------------------------------------------------------- bugs */
 
   // Eight hidden things. Found ones are kept in this browser only (localStorage).
-  const BUGS = [
+  const BUGS = FR ? [
+    ['crawler', `Attrapé${NNB}!`, 'Quelque chose n\u2019arrête pas de traverser la page.'],
+    ['wave', `Coucou${NNB}!`, 'Fais faire coucou à mes trois comptes.'],
+    ['name', 'Tu connais mon nom', 'Tape mon nom sur ton clavier, en dehors du chat.'],
+    ['seed', 'Bien essayé', 'Demande au chat un truc que je ne partagerai pas.'],
+    ['origin', 'Spawn', 'Trouve le 0, 0 sur la carte.'],
+    ['dizzy', 'Le tournis', 'Fais tourner un de mes comptes très vite.'],
+    ['flip', `Jour ou nuit${NNB}?`, 'Jour, nuit, jour, nuit, jour, nuit\u2026'],
+    ['console', 'Dans les coulisses', 'Regarde dans la console de ton navigateur.'],
+  ] : [
     ['crawler', 'Caught one', 'Something keeps walking across the page.'],
     ['wave', 'Hello!', 'Get all three of my accounts to wave.'],
     ['name', 'You know my name', 'Type my name on your keyboard, outside the chat.'],
@@ -1160,19 +1198,21 @@
     foundBugs.push(id);
     try { localStorage.setItem('bugs', JSON.stringify(foundBugs)); } catch (e) { /* private mode */ }
     paintBugs(id);
-    toast(`Bug found: ${bug[1]}`, foundBugs.length === BUGS.length ? `You found all ${BUGS.length}!` : `${foundBugs.length} of ${BUGS.length}`);
+    toast(L(`Bug found: ${bug[1]}`, `Bug trouvé${NB}: ${bug[1]}`), foundBugs.length === BUGS.length
+      ? L(`You found all ${BUGS.length}!`, `Tu les as tous trouvés${NNB}!`)
+      : L(`${foundBugs.length} of ${BUGS.length}`, `${foundBugs.length} sur ${BUGS.length}`));
   }
 
   if (forget) {
     let armed = 0;
     forget.addEventListener('click', () => {
       if (!armed) {
-        forget.textContent = 'Sure? Click again';
-        armed = setTimeout(() => { armed = 0; forget.textContent = 'Forget the bugs I found'; }, 3000);
+        forget.textContent = L('Sure? Click again', `Vraiment${NNB}? Clique encore`);
+        armed = setTimeout(() => { armed = 0; forget.textContent = L('Forget the bugs I found', 'Oublier les bugs trouvés'); }, 3000);
         return;
       }
       clearTimeout(armed); armed = 0;
-      forget.textContent = 'Forget the bugs I found';
+      forget.textContent = L('Forget the bugs I found', 'Oublier les bugs trouvés');
       foundBugs = [];
       try { localStorage.removeItem('bugs'); } catch (e) { /* private mode */ }
       paintBugs();
@@ -1186,7 +1226,7 @@
     el.type = 'button';
     el.className = 'crawler';
     el.hidden = true;
-    el.setAttribute('aria-label', 'A bug. Catch it!');
+    el.setAttribute('aria-label', L('A bug. Catch it!', `Un bug. Attrape-le${NNB}!`));
     el.innerHTML = BUG_SVG;
     document.body.appendChild(el);
     let raf = 0, busy = false, walk = 0;
@@ -1254,8 +1294,8 @@
   })();
 
   // For anyone who opens the developer console.
-  window.hunt = () => { found('console'); return 'Got it. That one counts.'; };
-  console.log('%cHi! Type hunt() and press Enter.', 'font: 600 14px monospace; color: #2b4fb3');
+  window.hunt = () => { found('console'); return L('Got it. That one counts.', 'Trouvé. Celui-là compte.'); };
+  console.log(L('%cHi! Type hunt() and press Enter.', `%cSalut${NNB}! Tape hunt() puis appuie sur Entrée.`), 'font: 600 14px monospace; color: #2b4fb3');
 
   /* -------------------------------------------------------------- misc */
 
