@@ -154,7 +154,7 @@
       card, canvas, name, slim, hasCape,
       gl: null, prog: null, U: null, model: null, skinTex: null, capeTex: null,
       ready: false, visible: false,
-      yaw: baseYaw, yawV: 0, pitch: 0.12,
+      yaw: baseYaw, yawV: 0, pitch: 0.12, spun: 0, dizzy: false,
       headYaw: 0, headPitch: 0,
       wave: -10, phase: index * 1.7,
       tint: [1, 1, 1],
@@ -266,7 +266,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
-      v.yaw = drag.yaw + dx * 0.012;
+      turn(v, drag.yaw + dx * 0.012 - v.yaw);
       if (drag.type === 'mouse') v.pitch = clamp(drag.pitch + dy * 0.005, -0.3, 0.6);
       v.yawV = (e.clientX - drag.lx) * 0.012;
       drag.lx = e.clientX;
@@ -284,10 +284,20 @@
     c.addEventListener('pointercancel', end);
     v.isDragging = () => !!drag;
     c.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { v.yaw -= 0.3; kick(); e.preventDefault(); }
-      if (e.key === 'ArrowRight') { v.yaw += 0.3; kick(); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { turn(v, -0.3); kick(); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { turn(v, 0.3); kick(); e.preventDefault(); }
       if (e.key === 'Enter' || e.key === ' ') { waveFor(v); e.preventDefault(); }
     });
+  }
+
+  // Two full turns in quick succession makes that account dizzy (one of the hidden bugs).
+  function turn(v, d) {
+    v.yaw += d;
+    v.spun += Math.abs(d);
+    if (!v.dizzy && v.spun > Math.PI * 4) {
+      v.dizzy = true;
+      window.dispatchEvent(new CustomEvent('skin:dizzy', { detail: v.name }));
+    }
   }
 
   function waveFor(v) {
@@ -322,10 +332,11 @@
 
     // body: inertia, then a slow idle sway
     if (!v.isDragging()) {
-      v.yaw += v.yawV;
+      turn(v, v.yawV);
       v.yawV *= Math.pow(0.9, dt * 60);
       if (Math.abs(v.yawV) < 0.0004) v.yawV = 0;
     }
+    v.spun *= Math.pow(0.6, dt);
     const sway = still ? 0 : Math.sin(t * 0.35) * 0.14;
     const yaw = v.yaw + sway;
 

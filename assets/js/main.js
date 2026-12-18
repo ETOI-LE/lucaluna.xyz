@@ -21,6 +21,26 @@
   const modeListeners = [];
   const getMode = () => (root.dataset.mode === 'night' ? 'night' : 'day');
 
+  // Tonight's moon, from the mean length of a lunar month counted from the new moon of
+  // 6 January 2000, 18:14 UTC. Close enough to name the phase (within about half a day).
+  const moonAge = (((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1 + 1) % 1;
+  const moonName = (() => {
+    const exact = [[0, 'new moon'], [0.25, 'first quarter'], [0.5, 'full moon'], [0.75, 'last quarter'], [1, 'new moon']]
+      .find(([at]) => Math.abs(moonAge - at) < 0.034); // within a day
+    if (exact) return exact[1];
+    return moonAge < 0.25 ? 'waxing crescent' : moonAge < 0.5 ? 'waxing gibbous' : moonAge < 0.75 ? 'waning gibbous' : 'waning crescent';
+  })();
+  const moonLit = $('#moonLit');
+  if (moonLit) {
+    const rx = (9 * Math.abs(Math.cos(moonAge * 2 * Math.PI))).toFixed(2);
+    const waxing = moonAge < 0.5;
+    const edge = waxing ? 1 : 0;
+    const shadow = waxing ? (moonAge < 0.25 ? 0 : 1) : (moonAge < 0.75 ? 0 : 1);
+    moonLit.setAttribute('d', `M12 3A9 9 0 0 ${edge} 12 21A${rx} 9 0 0 ${shadow} 12 3Z`);
+  }
+  const moonTip = $('#moonTip');
+
+  const flips = [];
   function setMode(mode) {
     if (mode === getMode()) return;
     root.dataset.mode = mode;
@@ -28,12 +48,17 @@
     syncSwitch();
     if (mode === 'night') loadNight();
     modeListeners.forEach((fn) => fn(mode));
+    const t = performance.now();
+    flips.push(t);
+    while (flips.length && t - flips[0] > 5000) flips.shift();
+    if (flips.length >= 6) found('flip');
   }
 
   function syncSwitch() {
     const night = getMode() === 'night';
     switchBtn.setAttribute('aria-pressed', String(night));
-    switchBtn.setAttribute('aria-label', night ? 'Switch to day' : 'Switch to night');
+    switchBtn.setAttribute('aria-label', night ? `Switch to day (the moon tonight: ${moonName})` : 'Switch to night');
+    if (moonTip) moonTip.textContent = night ? `${moonName} tonight` : 'night mode';
   }
 
   switchBtn.addEventListener('click', () => setMode(getMode() === 'night' ? 'day' : 'night'));
@@ -356,31 +381,75 @@
   bar.addEventListener('focusin', () => bar.classList.remove('is-hidden'));
   onScroll();
 
-  /* ---------------------------------------------------------- reveals */
+  /* ------------------------------------------------- title screen menu */
 
-  const counters = new WeakSet();
-  function countUp(el) {
-    if (counters.has(el)) return;
-    counters.add(el);
-    const target = Number(el.dataset.count);
-    const fmt = (n) => Math.round(n).toLocaleString('en-US');
-    if (reduceMotion) { el.textContent = fmt(target); return; }
-    const dur = 1800 + Math.min(900, Math.log10(target + 1) * 150);
-    const t0 = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
-      el.textContent = fmt(target * (1 - Math.pow(2, -10 * t)) / (1 - Math.pow(2, -10)));
-      if (t < 1) requestAnimationFrame(step); else el.textContent = fmt(target);
-    };
-    requestAnimationFrame(step);
+  const menu = $('#menu');
+  const menuSay = $('#menuSay');
+  const menuItems = menu ? $$('a', menu) : [];
+  let sel = -1;
+  function select(i) {
+    if (i === sel || !menuItems[i]) return;
+    sel = i;
+    menuItems.forEach((a, k) => a.classList.toggle('is-sel', k === i));
+    if (menuSay) {
+      menuSay.textContent = menuItems[i].dataset.say || '';
+      menuSay.classList.remove('is-new');
+      void menuSay.offsetWidth;
+      menuSay.classList.add('is-new');
+    }
   }
+  menuItems.forEach((a, i) => {
+    a.addEventListener('mouseenter', () => select(i));
+    a.addEventListener('focus', () => select(i));
+  });
+  select(0);
+
+  const typing = (t) => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|CANVAS)$/.test(t.tagName));
+  const onTitle = () => window.scrollY < hero.offsetHeight * 0.5;
+  document.addEventListener('keydown', (e) => {
+    if (!menuItems.length || e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || !onTitle()) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const next = sel + (e.key === 'ArrowDown' ? 1 : -1);
+      if (next < 0 || next >= menuItems.length) return; // past either end the page scrolls as usual
+      e.preventDefault();
+      select(next);
+      menuItems[next].focus({ preventScroll: true });
+    } else if (e.key === 'Enter' && (e.target === document.body || e.target === document.documentElement)) {
+      e.preventDefault();
+      menuItems[sel].click();
+    }
+  });
+
+  // Every line here is true. One is picked per visit; clicking shows another.
+  const splash = $('#splash');
+  if (splash) {
+    const inner = $('.splash-in', splash);
+    const lines = [
+      '10,321,859 blocks!', '1,644 furnished houses!', '383 different items!', '2,266 \u00d7 2,305!',
+      'rendered from a schematic!', 'built in creative mode!', 'Rome wasn\u2019t built in a day!', 'also known as Luna!',
+      'press T to chat!', 'try /tp harbour!', 'four airships!', 'the clock tower is over 200 blocks tall!',
+      'eight bugs hidden!', 'spin the skins!', 'now with a night mode!',
+    ];
+    if (moonName === 'full moon' || moonName === 'new moon') lines.push(`${moonName} tonight!`);
+    let at = Math.floor(Math.random() * lines.length);
+    inner.textContent = lines[at];
+    let clicks = 0;
+    splash.addEventListener('click', () => {
+      at = (at + 1 + Math.floor(Math.random() * (lines.length - 1))) % lines.length;
+      inner.textContent = lines[at];
+      splash.classList.remove('is-new');
+      void splash.offsetWidth;
+      splash.classList.add('is-new');
+      if (++clicks >= 8) found('splash');
+    });
+  }
+
+  /* ---------------------------------------------------------- reveals */
 
   const revealIO = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
       en.target.classList.add('is-in');
-      $$('[data-count]', en.target).forEach(countUp);
-      if (en.target.matches('[data-count]')) countUp(en.target);
       revealIO.unobserve(en.target);
     });
   }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
@@ -472,6 +541,14 @@
     }
     list.addEventListener('mouseleave', () => { if (!zoomed) highlight(-1); });
     map.addEventListener('click', () => { if (zoomed) zoomTo(false); });
+    // On a touch screen there's no cursor, so a tap near 0, 0 counts.
+    map.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      const r = map.getBoundingClientRect();
+      let fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      if (zoomed) { fx = focusX + (fx - focusX) / 1.5; fy = focusY + (fy - focusY) / 1.5; }
+      if (Math.abs(fx * SW - CX) <= 12 && Math.abs(fy * SL - CZ) <= 12) found('origin');
+    });
     // Used by /tp: ignore the list moving under a resting cursor for a moment.
     atlasFocus = (i) => { holdUntil = performance.now() + 1600; highlight(i); setFocus(i); zoomTo(true); };
 
@@ -483,8 +560,10 @@
         let fx = (e.clientX - r.left) / r.width;
         let fy = (e.clientY - r.top) / r.height;
         if (zoomed) { fx = focusX + (fx - focusX) / 1.5; fy = focusY + (fy - focusY) / 1.5; }
-        xy.textContent = `X ${num(Math.round(fx * SW - CX))} · Z ${num(Math.round(fy * SL - CZ))}`;
+        const gx = Math.round(fx * SW - CX), gz = Math.round(fy * SL - CZ);
+        xy.textContent = `X ${num(gx)} · Z ${num(gz)}`;
         xy.classList.add('is-on');
+        if (Math.abs(gx) <= 5 && Math.abs(gz) <= 5) found('origin');
       });
       map.addEventListener('mouseleave', () => xy.classList.remove('is-on'));
     }
@@ -621,13 +700,15 @@
   const gameEl = $('#game');
   const music = np ? musicRow(np, (np.dataset.listenbrainz || '').trim()) : null;
   const game = gameEl && discordId ? gameRow(gameEl) : null;
+  const signEl = $('#presence');
+  const sign = signEl && discordId ? statusSign(signEl) : null;
   if (gameEl && !game) gameEl.remove();
-  if (discordId && (music || game)) {
+  if (discordId && (music || game || sign)) {
     let started = false;
     new IntersectionObserver(([en]) => {
       if (!en.isIntersecting || started) return;
       started = true;
-      lanyard(discordId, (p) => { if (music) music.fromDiscord(p); if (game) game(p); });
+      lanyard(discordId, (p) => { if (music) music.fromDiscord(p); if (game) game(p); if (sign) sign(p); });
     }, { rootMargin: '400px 0px' }).observe(nowList);
   }
 
@@ -750,6 +831,27 @@
     return { fromDiscord(p) { discord = p; update(); } };
   }
 
+  // A wooden sign with my Discord status. Hidden while Lanyard can't be reached.
+  function statusSign(el) {
+    const text = $('.tag-text', el);
+    const WORDS = { online: 'online', idle: 'away', dnd: 'busy', offline: 'offline' };
+    el.addEventListener('click', () => {
+      el.classList.remove('is-poked');
+      void el.offsetWidth;
+      el.classList.add('is-poked');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('is-poked'), 1400);
+    });
+    return (p) => {
+      const st = p && WORDS[p.discord_status] ? p.discord_status : '';
+      el.hidden = !st;
+      if (!st) return;
+      el.dataset.st = st;
+      text.textContent = WORDS[st];
+      el.setAttribute('aria-label', `Discord status: ${WORDS[st]}`);
+    };
+  }
+
   function gameRow(el) {
     const label = $('.np-label', el);
     const when = $('.np-when', el);
@@ -813,6 +915,12 @@
 
   /* ---------------------------------------------------------- accounts */
 
+  window.addEventListener('skin:dizzy', (e) => {
+    const card = $$('[data-account]').find((el) => el.dataset.account === e.detail);
+    if (card) { card.classList.add('is-dizzy'); setTimeout(() => card.classList.remove('is-dizzy'), 4000); }
+    found('dizzy');
+  });
+
   $$('[data-copy]').forEach((b) => {
     b.addEventListener('click', async () => {
       let ok = false;
@@ -836,6 +944,7 @@
     if (chatOpenBtn && !finePointer) chatOpenBtn.textContent = 'Open chat';
     const sent = [];
     let back = -1;
+    let typed = '';
     let open = false;
 
     const say = (parts, cls) => {
@@ -891,7 +1000,7 @@
         say('/tp <place>      try /tp harbour');
         say('/wave [account]  try /wave luna');
         say('/queue           2b2t, right now');
-        say('/seed');
+        say('/bugs            how many you\u2019ve found');
       },
       time(args) {
         if (args[0] !== 'set' || !args[1]) { say('Usage: /time set day | night', 'c-err'); return; }
@@ -909,6 +1018,13 @@
         if (!q) { say('Usage: /tp <place>. Try harbour, isle of time, ark or provincia.', 'c-err'); return; }
         const key = norm(q);
         if (SECTIONS[key]) { go($(SECTIONS[key])); say(`Teleported to ${key}`, 'c-muted'); return; }
+        if (/^~?0 (~?0 )?~?0$/.test(key) || key === '0 0') {
+          go(map, 'center');
+          setTimeout(() => { if (atlasFocus) atlasFocus(0); }, reduceMotion ? 0 : 750);
+          say('Teleported to 0, 0: the Core, under the Tree of Life', 'c-muted');
+          found('origin');
+          return;
+        }
         const i = findPlace(q);
         if (i < 0 || !map) { say(`There's nowhere called "${q}". Try /tp harbour`, 'c-err'); return; }
         const [name, sx, sz] = PLACES[i];
@@ -934,7 +1050,11 @@
           say(`2b2t: ${parts.join(', ')}.`);
         });
       },
-      seed() { say('Nice try.', 'c-muted'); },
+      seed() { say('Nice try.', 'c-muted'); found('seed'); },
+      bugs() {
+        say(`${foundCount()}/${BUGS.length} bugs found.`, 'c-muted');
+        go($('#bugs'));
+      },
     };
     commands.teleport = commands.tp;
     commands.skin = commands.wave;
@@ -960,6 +1080,10 @@
       if (open || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (/^[a-z]$/i.test(e.key)) {
+        typed = (typed + e.key.toLowerCase()).slice(-8);
+        if (/luca$|luna$/.test(typed)) { setMode(typed.endsWith('luna') ? 'night' : 'day'); found('name'); typed = ''; }
+      }
       if (e.key === 't' || e.key === 'T' || e.key === '/') { e.preventDefault(); openChat(e.key === '/' ? '/' : ''); }
     });
     chatInput.addEventListener('keydown', (e) => {
@@ -971,7 +1095,184 @@
     if (chatOpenBtn) chatOpenBtn.addEventListener('click', () => openChat(''));
   }
 
+  /* -------------------------------------------------------------- bugs */
+
+  // Eight hidden things. Found ones are kept in this browser only (localStorage).
+  const BUGS = [
+    ['crawler', 'Caught one', 'something keeps walking across the page'],
+    ['splash', 'Splash fan', 'the yellow text has more to say'],
+    ['name', 'Name dropper', 'type my name on a keyboard (not in the chat)'],
+    ['seed', 'Nice try', 'ask the chat for something I won\u2019t share'],
+    ['origin', 'Ground zero', 'find 0, 0 on the map'],
+    ['dizzy', 'Dizzy', 'spin one of my accounts. a lot.'],
+    ['flip', 'Can\u2019t decide', 'day, night, day, night, day, night\u2026'],
+    ['console', 'Behind the scenes', 'builders check the console'],
+  ];
+  const BUG_SVG = '<svg viewBox="0 0 13 12" aria-hidden="true"><path d="M3 0h1v1H3zM9 0h1v1H9zM4 1h1v1H4zM8 1h1v1H8zM5 2h3v1H5zM4 3h5v1H4zM3 4h7v1H3zM2 5h4v5H2zM7 5h4v5H7zM3 10h3v1H3zM7 10h3v1H7zM4 11h2v1H4zM7 11h2v1H7zM1 5h1v1H1zM11 5h1v1h-1zM1 7h1v1H1zM11 7h1v1h-1zM1 9h1v1H1zM11 9h1v1h-1zM0 4h1v1H0zM12 4h1v1h-1zM0 10h1v1H0zM12 10h1v1h-1z"/></svg>';
+  let foundBugs = [];
+  try { foundBugs = JSON.parse(localStorage.getItem('bugs') || '[]').filter((id) => BUGS.some(([b]) => b === id)); } catch (e) { foundBugs = []; }
+  const foundCount = () => foundBugs.length;
+  const bugGrid = $('#bugGrid');
+  const forget = $('#bugForget');
+
+  function paintBugs(fresh) {
+    $$('[data-bug-count]').forEach((el) => { el.textContent = `${foundBugs.length}/${BUGS.length}`; });
+    if (forget) forget.hidden = !foundBugs.length;
+    if (!bugGrid) return;
+    bugGrid.innerHTML = '';
+    BUGS.forEach(([id, name, hint]) => {
+      const got = foundBugs.includes(id);
+      const li = document.createElement('li');
+      li.className = `bug${got ? ' is-found' : ''}${id === fresh ? ' is-new' : ''}`;
+      li.innerHTML = BUG_SVG;
+      const n = document.createElement('span');
+      n.className = 'bug-name';
+      n.textContent = got ? name : '???';
+      const h = document.createElement('span');
+      h.className = 'bug-hint';
+      h.textContent = hint;
+      li.append(n, h);
+      bugGrid.appendChild(li);
+    });
+  }
+
+  const toasts = [];
+  let toastEl = null;
+  function toast(title, line) {
+    toasts.push([title, line]);
+    if (toasts.length === 1) nextToast();
+  }
+  function nextToast() {
+    if (!toasts.length) return;
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.innerHTML = `${BUG_SVG}<b></b><span></span>`;
+      document.body.appendChild(toastEl);
+    }
+    const [title, line] = toasts[0];
+    $('b', toastEl).textContent = title;
+    $('span', toastEl).textContent = line;
+    requestAnimationFrame(() => toastEl.classList.add('is-on'));
+    setTimeout(() => {
+      toastEl.classList.remove('is-on');
+      setTimeout(() => { toasts.shift(); nextToast(); }, 600);
+    }, 3600);
+  }
+
+  function found(id) {
+    if (foundBugs.includes(id)) return;
+    const bug = BUGS.find(([b]) => b === id);
+    if (!bug) return;
+    foundBugs.push(id);
+    try { localStorage.setItem('bugs', JSON.stringify(foundBugs)); } catch (e) { /* private mode */ }
+    paintBugs(id);
+    toast(`Bug found: ${bug[1]}`, foundBugs.length === BUGS.length ? `that\u2019s all ${BUGS.length}. nice hunting.` : `${foundBugs.length} of ${BUGS.length}`);
+  }
+
+  if (forget) {
+    let armed = 0;
+    forget.addEventListener('click', () => {
+      if (!armed) {
+        forget.textContent = 'sure? click again';
+        armed = setTimeout(() => { armed = 0; forget.textContent = 'forget the bugs I found'; }, 3000);
+        return;
+      }
+      clearTimeout(armed); armed = 0;
+      forget.textContent = 'forget the bugs I found';
+      foundBugs = [];
+      try { localStorage.removeItem('bugs'); } catch (e) { /* private mode */ }
+      paintBugs();
+    });
+  }
+  paintBugs();
+
+  // A little bug that walks across the screen now and then. Catch it.
+  (function crawler() {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'crawler';
+    el.hidden = true;
+    el.setAttribute('aria-label', 'A bug. Catch it!');
+    el.innerHTML = BUG_SVG;
+    document.body.appendChild(el);
+    let raf = 0, busy = false, walk = 0;
+
+    const later = (first) => {
+      const s = foundBugs.includes('crawler') ? [120, 240] : first ? [14, 24] : [45, 90];
+      setTimeout(run, (s[0] + Math.random() * (s[1] - s[0])) * 1000);
+    };
+    const place = (x, y, deg) => { el.style.transform = `translate(${x}px, ${y}px) rotate(${deg}deg)`; };
+
+    function run() {
+      if (document.hidden || busy) { later(); return; }
+      busy = true;
+      const id = ++walk;
+      const W = window.innerWidth, H = window.innerHeight;
+      el.classList.remove('is-caught');
+      el.hidden = false;
+      if (reduceMotion) {
+        place(40 + Math.random() * (W - 80), H * (0.3 + Math.random() * 0.5), Math.random() * 360);
+        setTimeout(() => done(id), 10000);
+        return;
+      }
+      el.classList.add('is-walking');
+      const ltr = Math.random() < 0.5;
+      const x0 = ltr ? -30 : W + 30, x1 = ltr ? W + 30 : -30;
+      const y0 = H * (0.25 + Math.random() * 0.5), y1 = H * (0.25 + Math.random() * 0.5);
+      const wig = 18 + Math.random() * 22, waves = 2 + Math.random() * 3;
+      const dur = (Math.abs(x1 - x0) / (90 + Math.random() * 50)) * 1000;
+      const stopAt = 0.3 + Math.random() * 0.4;
+      let t = 0, last = performance.now(), paused = 0;
+      const pos = (k) => {
+        const x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k + Math.sin(k * Math.PI * 2 * waves) * wig;
+        return [x, y];
+      };
+      const step = (now) => {
+        const dt = Math.min(64, now - last);
+        last = now;
+        if (t >= stopAt && paused < 1400) { paused += dt; el.classList.remove('is-walking'); }
+        else { t += dt / dur; el.classList.add('is-walking'); }
+        if (t >= 1) { done(id); return; }
+        const [x, y] = pos(t), [nx, ny] = pos(Math.min(1, t + 0.004));
+        place(x, y, Math.atan2(ny - y, nx - x) * 180 / Math.PI + 90);
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    // Ends walk number id, once: a late timer from an earlier walk does nothing.
+    function done(id) {
+      if (id !== walk || !busy) return;
+      cancelAnimationFrame(raf);
+      el.hidden = true;
+      el.classList.remove('is-walking');
+      busy = false;
+      later();
+    }
+    el.addEventListener('click', () => {
+      cancelAnimationFrame(raf);
+      el.classList.remove('is-walking');
+      el.classList.add('is-caught');
+      found('crawler');
+      const id = walk;
+      setTimeout(() => done(id), 650);
+    });
+    later(true);
+  })();
+
+  // For anyone who opens the developer console.
+  window.hunt = () => { found('console'); return 'Got it. That one counts.'; };
+  console.log('%chi! you found the console. type hunt() and press enter.', 'font: 600 14px monospace; color: #2b4fb3');
+
   /* -------------------------------------------------------------- misc */
+
+  // Always show the newest version: see sw.js.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => { /* the site works without it */ });
+    });
+  }
 
   const yr = $('#year');
   if (yr) yr.textContent = String(new Date().getFullYear());

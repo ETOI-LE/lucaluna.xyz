@@ -5,11 +5,12 @@ A static site: plain HTML, CSS and JavaScript. There is no build step and nothin
 ```
 index.html              the page
 assets/css/style.css    styles (day and night colours are at the top)
-assets/js/main.js       day/night switch, the moving hero, scroll reveals, the map,
-                        the live 2b2t numbers and the chat box
+assets/js/main.js       day/night and the moon, the title screen menu, the map, the live
+                        2b2t numbers, Spotify/Discord, the chat box and the hidden bugs
 assets/js/skins.js      the 3D skin viewer in the Accounts section
 assets/img/             renders of Longevity (WebP)
 assets/skins/           the account skins and capes (PNG, straight from Mojang)
+sw.js                   makes browsers check for a newer version on every visit (see below)
 tools/update_skins.py   refreshes those skins (see below)
 tools/lanyard-last-game/  the helper behind "Last game" (see "Playing")
 CNAME                   tells GitHub Pages which domain to serve
@@ -18,8 +19,11 @@ CNAME                   tells GitHub Pages which domain to serve
 
 ## What's on the page
 
-- **Top**: Longevity by day (Luca) or by night (Luna). Click either name, or the switch.
-- **About**: what you're building and what you're listening to on Spotify (see below).
+- **Title screen**: Longevity by day (Luca) or by night (Luna). Click either name, or the sun/moon
+  button (at night it shows tonight's real moon phase). A menu you can use with the arrow keys and
+  Enter, a yellow line that changes when clicked (the list is in `main.js`, search for `lines`),
+  a card with the song or game you're on, and a sign with your Discord status.
+- **About**: who you are, and a sticky note for what you're building.
 - **Longevity**: numbers and six renders.
 - **Map**: the whole base from above. Pick a place to zoom to it; hover the map to read in-game X/Z.
 - **Provincia**: a line drawing of a temple and live 2b2t numbers (players online from
@@ -29,7 +33,22 @@ CNAME                   tells GitHub Pages which domain to serve
 
 There is also a chat box: press <kbd>T</kbd> (or <kbd>/</kbd>) anywhere, or use "Press T to chat"
 in the footer. Commands: `/help`, `/time set day|night` (or a tick count like `/time set 13000`),
-`/tp <place>` (any place on the map, or a section like `/tp provincia`), `/wave [account]`, `/queue`, `/seed`.
+`/tp <place>` (any place on the map, a section like `/tp provincia`, or `/tp 0 0`), `/wave [account]`,
+`/queue`, `/bugs`, `/seed`.
+
+**Bugs**: eight hidden things to find, listed at the bottom of the page with a hint each. What
+someone has found is kept in their own browser only. The list is `BUGS` in `main.js`:
+the walking bug, clicking the yellow line 8 times, typing "luca" or "luna", `/seed`, finding 0, 0
+on the map, spinning a skin two full turns quickly, switching day/night 6 times within 5 seconds,
+and `hunt()` in the browser console.
+
+## Updates show straight away
+
+GitHub Pages tells browsers they may keep every file for 10 minutes. `sw.js` (a service worker)
+makes the browser ask GitHub each time instead; if nothing changed the answer is a tiny "not
+modified", so it costs almost nothing. Visitors see a new version on their next load, except the
+very first time after this was added (their copy from before can be up to 10 minutes old). The
+`?v=2` on the CSS and JS links in `index.html` can be bumped too, but the worker already covers it.
 
 ## Edit the text
 
@@ -69,14 +88,15 @@ recent tracks, need Last.fm Pro.
 1. Join Lanyard's Discord server: https://discord.gg/UrXF2cfJ7F (Lanyard only watches members).
 2. In Discord, turn on Developer Mode (User Settings, then Advanced; some versions call the page
    Developer), then right-click your name and Copy User ID. It's 17 to 19 digits.
-3. Put it in `index.html` on the list in the About section: `<dl class="now" data-discord="...">`.
+3. Put it in `index.html` on the title screen's card: `<aside class="now" data-discord="...">`.
 
 For the song, Spotify has to be connected in Discord and shown on your profile. For the game,
 Discord has to be sharing your detected activities.
 
 Lanyard's data is public: anyone with your user ID can read your Discord status (online, idle and so
 on) and everything Discord shows you doing, including any extra details a game or mod adds. The page
-itself only shows the song and the game's name.
+shows the song, the game's name and your status on the wooden sign (online, away, busy or offline).
+To drop the sign, delete `<div class="tag" id="presence" ...>` in `index.html`.
 
 ## Playing (games)
 
