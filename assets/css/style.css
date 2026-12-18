@@ -225,9 +225,6 @@ html[data-mode="night"] .name-part[data-set="night"] { opacity: 1; }
 .menu a.is-sel { opacity: 1; padding-left: 22px; color: var(--gold); }
 .menu a.is-sel::before { opacity: 1; transform: none; }
 .menu a:focus-visible { outline: none; }
-.menu-say { min-height: 1.6em; margin: 10px 0 0; font-size: 1rem; opacity: 0.9; text-shadow: 1px 1px 0 rgba(12, 10, 20, 0.6); }
-.menu-say.is-new { animation: say-in 0.3s var(--ease-out); }
-@keyframes say-in { from { opacity: 0; transform: translateY(4px); } }
 
 .hero-foot {
   position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(20px, 3.5vh, 34px);
@@ -244,7 +241,7 @@ html[data-mode="night"] .caption-time[data-when="night"] { display: inline; }
 
 /* intro */
 .js .hero .name-inner { transform: translateY(-120%); opacity: 0; }
-.js .hero .name-slash, .js .menu a, .js .menu-say, .js .hero-foot { opacity: 0; }
+.js .hero .name-slash, .js .menu a, .js .hero-foot { opacity: 0; }
 .js .menu a { translate: -12px 0; }
 .hero.is-in .name-inner { transform: none; opacity: 1; transition: transform 0.8s var(--ease-out), opacity 0.3s ease; }
 .hero.is-in .name-part[data-set="day"] .name-inner { transition-delay: 0.1s; }
@@ -252,7 +249,7 @@ html[data-mode="night"] .caption-time[data-when="night"] { display: inline; }
 .hero.is-in .name-slash { opacity: 0.6; transition: opacity 0.6s ease 0.4s; }
 .hero.is-in .menu a { opacity: 0.75; translate: 0 0; transition: opacity 0.4s ease calc(0.5s + var(--i, 0) * 60ms), translate 0.5s var(--ease-out) calc(0.5s + var(--i, 0) * 60ms), padding 0.3s var(--ease-out), color 0.2s ease; }
 .hero.is-in .menu a.is-sel { opacity: 1; }
-.hero.is-in .menu-say, .hero.is-in .hero-foot { opacity: 1; transition: opacity 0.7s ease 0.9s; }
+.hero.is-in .hero-foot { opacity: 1; transition: opacity 0.7s ease 0.9s; }
 
 /* "right now": Discord status, song, game */
 .now {
@@ -265,13 +262,28 @@ html[data-mode="night"] .caption-time[data-when="night"] { display: inline; }
 }
 .now:not(:has(> :is(.np, .now-status):not([hidden]):not(.is-loading))) { opacity: 0; visibility: hidden; }
 .now > [hidden] { display: none; }
-.now-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.88rem; color: var(--ink-2); }
-.now-status i { width: 10px; height: 10px; background: var(--st, #8b8e99); }
-.now-status[data-st="online"] { --st: #3fb36b; }
-.now-status[data-st="idle"] { --st: #f0b232; }
-.now-status[data-st="dnd"] { --st: #e5484d; }
-.now-status[data-st="offline"] { --st: #8b8e99; }
+.now-status { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 0.9rem; color: var(--ink-2); }
 .now-status-text { font-weight: 700; color: var(--ink); }
+/* Discord's logo with its status badge in the corner, cut out the way Discord does it on avatars */
+.ds { position: relative; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #5865f2; }
+.ds-logo { width: 18px; height: 18px; fill: #fff; }
+.ds-badge {
+  position: absolute; right: -4px; bottom: -4px;
+  width: 16px; height: 16px; padding: 3px; border-radius: 50%;
+  background: var(--panel);
+  transition: background-color var(--mode-dur) var(--ease-in-out);
+}
+.ds-badge svg { display: block; width: 10px; height: 10px; }
+.ds-badge svg > circle { display: none; }
+.ds-online { fill: #23a55a; }
+.ds-idle { fill: #f0b232; }
+.ds-dnd { fill: #f23f43; }
+.ds-offline { fill: #80848e; }
+.now-status[data-st="online"] .ds-online,
+.now-status[data-st="idle"] .ds-idle,
+.now-status[data-st="dnd"] .ds-dnd,
+.now-status[data-st="offline"] .ds-offline { display: inline; }
+.np-src { flex: none; width: 14px; height: 14px; fill: #1ed760; }
 
 .np-track { display: flex; align-items: center; gap: 12px; min-width: 0; text-decoration: none; transition: opacity 0.3s ease, transform 0.4s var(--ease-out); }
 .np.is-loading .np-track { visibility: hidden; }
@@ -443,8 +455,6 @@ html[data-mode="night"] .temple { background-color: #183a7a; }
 .temple path { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .temple path.fine { stroke-opacity: 0.5; stroke-width: 1.1; }
 .temple .frieze { font-family: var(--pixel); font-size: 17px; letter-spacing: 0.4em; fill: var(--gold); }
-.temple .anno { font-family: var(--body); font-size: 16px; fill: #cfe0ff; }
-.temple .anno-line { stroke: #cfe0ff; stroke-width: 1.2; stroke-dasharray: 4 4; }
 .temple figcaption { margin-top: 14px; font-size: 0.92rem; color: #dbe6ff; }
 
 /* 2b2t, like an entry in a server list */
@@ -456,6 +466,10 @@ html[data-mode="night"] .temple { background-color: #183a7a; }
   background: #2b2b2b; color: #ff5555; border: 2px solid var(--edge); border-radius: 4px;
   font-family: var(--pixel); font-weight: 700; font-size: 21px;
 }
+.server-icon { overflow: hidden; }
+.server-icon img { grid-area: 1 / 1; width: 100%; height: 100%; image-rendering: pixelated; }
+.server-icon.has-img { background: none; }
+.server-icon.has-img span { display: none; }
 .server-name { margin: 0; font-family: var(--pixel); font-weight: 600; font-size: 18px; }
 .server-motd { margin: 0; font-size: 0.9rem; color: var(--muted); }
 .server-motd span:not(:empty)::before { content: "\00b7\00a0"; }
@@ -526,6 +540,10 @@ html[data-mode="night"] .skin-stage::after { background: radial-gradient(closest
 .skin-links a:hover, .skin-links button:hover, .forget:hover { translate: -1px -1px; box-shadow: 3px 3px 0 var(--drop); }
 .skin-links a:active, .skin-links button:active, .forget:active { translate: 2px 2px; box-shadow: 0 0 0 var(--drop); }
 .skin-links .copy.is-done { background: var(--accent); color: var(--panel); }
+.skin-links a, .skin-links button { display: inline-flex; align-items: center; gap: 7px; }
+.px-icon { flex: none; width: 14px; height: 14px; fill: currentColor; shape-rendering: crispEdges; }
+.copy .i-done, .copy.is-done .i-copy { display: none; }
+.copy.is-done .i-done { display: block; }
 
 @media (max-width: 720px) {
   .skins { grid-template-columns: 1fr; }
@@ -649,18 +667,17 @@ html[data-mode="night"] .crawler { color: #d8c9a8; }
 
 .js .temple path.draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
 .js .temple.is-in path.draw { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s var(--ease-in-out) calc(var(--d) * 1s); }
-.js .temple .frieze, .js .temple .anno, .js .temple .anno-line { opacity: 0; }
+.js .temple .frieze { opacity: 0; }
 .js .temple.is-in .frieze { opacity: 1; transition: opacity 1.2s ease 2.7s; }
-.js .temple.is-in .anno, .js .temple.is-in .anno-line { opacity: 1; transition: opacity 0.8s ease 3.3s; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
-  .js .hero .name-inner, .js .menu-say, .js .hero-foot { opacity: 1; transform: none; }
+  .js .hero .name-inner, .js .hero-foot { opacity: 1; transform: none; }
   .js .hero .name-slash { opacity: 0.6; }
   .js .menu a { opacity: 0.75; translate: 0 0; }
   .js .menu a.is-sel { opacity: 1; }
   .js .temple path.draw { stroke-dashoffset: 0; }
-  .js .temple .frieze, .js .temple .anno, .js .temple .anno-line { opacity: 1; }
+  .js .temple .frieze { opacity: 1; }
   .hero-pic img { transform: none; }
 }

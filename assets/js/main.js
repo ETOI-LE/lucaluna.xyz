@@ -384,19 +384,12 @@
   /* ------------------------------------------------- title screen menu */
 
   const menu = $('#menu');
-  const menuSay = $('#menuSay');
   const menuItems = menu ? $$('a', menu) : [];
   let sel = -1;
   function select(i) {
     if (i === sel || !menuItems[i]) return;
     sel = i;
     menuItems.forEach((a, k) => a.classList.toggle('is-sel', k === i));
-    if (menuSay) {
-      menuSay.textContent = menuItems[i].dataset.say || '';
-      menuSay.classList.remove('is-new');
-      void menuSay.offsetWidth;
-      menuSay.classList.add('is-new');
-    }
   }
   menuItems.forEach((a, i) => {
     a.addEventListener('mouseenter', () => select(i));
@@ -554,14 +547,12 @@
   if (romanEl) romanEl.textContent = roman(now.getFullYear());
 
   // 2b2t opened in December 2010.
-  const ageEl = $('[data-age]');
-  if (ageEl) ageEl.textContent = `${now.getFullYear() - 2010 - (now.getMonth() < 11 ? 1 : 0)} years`;
 
   /* ------------------------------------------------------- 2b2t, live */
 
   const fmtN = (n) => Math.round(n).toLocaleString('en-US');
   const getJSON = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
-  const liveState = { online: null, queue: null, at: 0 };
+  const liveState = { online: null, queue: null, icon: '', at: 0 };
 
   async function fetchLive() {
     const [srv, q] = await Promise.allSettled([
@@ -569,6 +560,8 @@
       getJSON('https://api.2b2t.vc/queue'),
     ]);
     liveState.online = srv.status === 'fulfilled' && srv.value && srv.value.online && srv.value.players ? srv.value.players.online : null;
+    const icon = srv.status === 'fulfilled' && srv.value && srv.value.icon;
+    if (typeof icon === 'string' && icon.length < 200000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(icon)) liveState.icon = icon;
     liveState.queue = q.status === 'fulfilled' && q.value && typeof q.value.regular === 'number' ? q.value.regular + (q.value.prio || 0) : null;
     liveState.at = Date.now();
     paintLive();
@@ -601,6 +594,12 @@
       tween(el, val);
     });
     live.classList.toggle('is-live', any);
+    const pic = $('.server-icon img', live);
+    if (pic && liveState.icon && pic.getAttribute('src') !== liveState.icon) {
+      pic.src = liveState.icon;
+      pic.hidden = false;
+      pic.parentNode.classList.add('has-img');
+    }
   }
 
   if (live) {
@@ -807,10 +806,10 @@
     return { fromDiscord(p) { discord = p; update(); } };
   }
 
-  // One line at the top of the "right now" card. Hidden while Lanyard can't be reached.
+  // One line at the top of the "right now" card, with Discord's own status icons. Hidden while Lanyard can't be reached.
   function statusSign(el) {
     const text = $('.now-status-text', el);
-    const WORDS = { online: 'online', idle: 'away', dnd: 'busy', offline: 'offline' };
+    const WORDS = { online: 'Online', idle: 'Idle', dnd: 'Do Not Disturb', offline: 'Offline' };
     return (p) => {
       const st = p && WORDS[p.discord_status] ? p.discord_status : '';
       el.hidden = !st;
@@ -848,10 +847,24 @@
     };
     const safeIcon = (u) => (/^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net)\/[^\s"'<>]+$/.test(u || '') ? u : '');
 
+    // Most games don't send a picture. Discord still knows each game's icon, so ask it, once per game.
+    const appIcons = new Map();
+    const appIcon = (id) => {
+      if (!/^\d{15,21}$/.test(id || '')) return Promise.resolve('');
+      if (!appIcons.has(id)) {
+        appIcons.set(id, getJSON(`https://discord.com/api/v10/applications/${id}/rpc`)
+          .then((d) => (d && /^[a-f0-9]{32}$/.test(d.icon || '') ? `https://cdn.discordapp.com/app-icons/${id}/${d.icon}.png?size=128` : ''))
+          .catch(() => ''));
+      }
+      return appIcons.get(id);
+    };
+    let seq = 0;
+
     img.addEventListener('error', () => { el.classList.add('no-art'); });
     setInterval(paint, 30000);
 
-    return (p) => {
+    return async (p) => {
+      const mine = ++seq;
       if (!p) { el.hidden = true; shown = ''; return; }
       const g = (p.activities || []).find((a) => a.type === 0 && a.name);
       const kv = p.kv || {};
@@ -865,6 +878,8 @@
         since = 0; endAt = Number(kv.last_game_end);
       }
       if (!name) { el.hidden = true; shown = ''; return; }
+      if (g && !icon) icon = await appIcon(g.application_id);
+      if (mine !== seq) return;
       const first = el.hidden || !shown;
       el.hidden = false;
       el.classList.toggle('is-playing', !!g);
@@ -899,10 +914,11 @@
     b.addEventListener('click', async () => {
       let ok = false;
       try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch (e) { ok = false; }
-      b.textContent = ok ? 'Copied' : 'Copy failed';
-      b.classList.add('is-done');
+      const text = $('span', b) || b;
+      text.textContent = ok ? 'Copied' : 'Copy failed';
+      b.classList.toggle('is-done', ok);
       clearTimeout(b._t);
-      b._t = setTimeout(() => { b.textContent = 'Copy name'; b.classList.remove('is-done'); }, 1600);
+      b._t = setTimeout(() => { text.textContent = 'Copy name'; b.classList.remove('is-done'); }, 1600);
     });
   });
 
@@ -1075,14 +1091,14 @@
 
   // Eight hidden things. Found ones are kept in this browser only (localStorage).
   const BUGS = [
-    ['crawler', 'Caught one', 'something keeps walking across the page'],
-    ['wave', 'Hello!', 'make all three of my accounts wave'],
-    ['name', 'Name dropper', 'type my name on a keyboard (not in the chat)'],
-    ['seed', 'Nice try', 'ask the chat for something I won\u2019t share'],
-    ['origin', 'Ground zero', 'find 0, 0 on the map'],
-    ['dizzy', 'Dizzy', 'spin one of my accounts. a lot.'],
-    ['flip', 'Can\u2019t decide', 'day, night, day, night, day, night\u2026'],
-    ['console', 'Behind the scenes', 'builders check the console'],
+    ['crawler', 'Caught one', 'Something keeps walking across the page.'],
+    ['wave', 'Hello!', 'Get all three of my accounts to wave.'],
+    ['name', 'You know my name', 'Type my name on your keyboard, outside the chat.'],
+    ['seed', 'Nice try', 'Ask the chat for something I won\u2019t share.'],
+    ['origin', 'Spawn', 'Find 0, 0 on the map.'],
+    ['dizzy', 'Dizzy', 'Spin one of my accounts really fast.'],
+    ['flip', 'Can\u2019t decide', 'Day, night, day, night, day, night\u2026'],
+    ['console', 'Poking around', 'Look in your browser\u2019s console.'],
   ];
   const BUG_SVG = '<svg viewBox="0 0 13 12" aria-hidden="true"><path d="M3 0h1v1H3zM9 0h1v1H9zM4 1h1v1H4zM8 1h1v1H8zM5 2h3v1H5zM4 3h5v1H4zM3 4h7v1H3zM2 5h4v5H2zM7 5h4v5H7zM3 10h3v1H3zM7 10h3v1H7zM4 11h2v1H4zM7 11h2v1H7zM1 5h1v1H1zM11 5h1v1h-1zM1 7h1v1H1zM11 7h1v1h-1zM1 9h1v1H1zM11 9h1v1h-1zM0 4h1v1H0zM12 4h1v1h-1zM0 10h1v1H0zM12 10h1v1h-1z"/></svg>';
   let foundBugs = [];
@@ -1144,19 +1160,19 @@
     foundBugs.push(id);
     try { localStorage.setItem('bugs', JSON.stringify(foundBugs)); } catch (e) { /* private mode */ }
     paintBugs(id);
-    toast(`Bug found: ${bug[1]}`, foundBugs.length === BUGS.length ? `that\u2019s all ${BUGS.length}. nice hunting.` : `${foundBugs.length} of ${BUGS.length}`);
+    toast(`Bug found: ${bug[1]}`, foundBugs.length === BUGS.length ? `You found all ${BUGS.length}!` : `${foundBugs.length} of ${BUGS.length}`);
   }
 
   if (forget) {
     let armed = 0;
     forget.addEventListener('click', () => {
       if (!armed) {
-        forget.textContent = 'sure? click again';
-        armed = setTimeout(() => { armed = 0; forget.textContent = 'forget the bugs I found'; }, 3000);
+        forget.textContent = 'Sure? Click again';
+        armed = setTimeout(() => { armed = 0; forget.textContent = 'Forget the bugs I found'; }, 3000);
         return;
       }
       clearTimeout(armed); armed = 0;
-      forget.textContent = 'forget the bugs I found';
+      forget.textContent = 'Forget the bugs I found';
       foundBugs = [];
       try { localStorage.removeItem('bugs'); } catch (e) { /* private mode */ }
       paintBugs();
@@ -1239,7 +1255,7 @@
 
   // For anyone who opens the developer console.
   window.hunt = () => { found('console'); return 'Got it. That one counts.'; };
-  console.log('%chi! you found the console. type hunt() and press enter.', 'font: 600 14px monospace; color: #2b4fb3');
+  console.log('%cHi! Type hunt() and press Enter.', 'font: 600 14px monospace; color: #2b4fb3');
 
   /* -------------------------------------------------------------- misc */
 

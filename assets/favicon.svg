@@ -1,8 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>
-    .c { stroke: #1c1915; } .f { fill: #1c1915; }
-    @media (prefers-color-scheme: dark) { .c { stroke: #ece5d8; } .f { fill: #ece5d8; } }
-  </style>
-  <circle class="c" cx="16" cy="16" r="12" fill="none" stroke-width="2.4"/>
-  <path class="f" d="M16 4a12 12 0 0 1 0 24z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" rx="3" fill="#0d1220"/>
+  <path fill="#ffd75e" d="M5 1h4v1h-4zM3 2h4v1h-4zM2 3h4v1h-4zM2 4h3v1h-3zM1 5h4v1h-4zM1 6h4v1h-4zM1 7h4v1h-4zM1 8h5v1h-5zM1 9h5v1h-5zM2 10h5v1h-5zM14 10h1v1h-1zM2 11h7v1h-7zM13 11h2v1h-2zM3 12h11v1h-11zM4 13h9v1h-9zM6 14h5v1h-5z"/>
+  <path fill="#efe8da" d="M10 3h1v1h-1zM12 6h1v1h-1z"/>
 </svg>

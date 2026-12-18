@@ -47,7 +47,7 @@ GitHub Pages tells browsers they may keep every file for 10 minutes. `sw.js` (a 
 makes the browser ask GitHub each time instead; if nothing changed the answer is a tiny "not
 modified", so it costs almost nothing. Visitors see a new version on their next load, except the
 very first time after this was added (their copy from before can be up to 10 minutes old). The
-`?v=3` on the CSS and JS links in `index.html` can be bumped too, but the worker already covers it.
+`?v=4` on the CSS and JS links in `index.html` can be bumped too, but the worker already covers it.
 
 ## Edit the text
 
@@ -94,8 +94,9 @@ Discord has to be sharing your detected activities.
 
 Lanyard's data is public: anyone with your user ID can read your Discord status (online, idle and so
 on) and everything Discord shows you doing, including any extra details a game or mod adds. The page
-shows the song, the game's name and your status at the top of the card (online, away, busy or
-offline). To drop the status, delete `<p class="now-status" id="presence" ...>` in `index.html`.
+shows the song, the game's name and icon (asked from Discord when the game doesn't send a picture),
+and your status at the top of the card with Discord's own icons (Online, Idle, Do Not Disturb or
+Offline). To drop the status, delete `<p class="now-status" id="presence" ...>` in `index.html`.
 
 ## Playing (games)
 

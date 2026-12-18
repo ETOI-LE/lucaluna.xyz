@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Atkinson+Hyperlegible+Next:ital,wght@0,300..700;1,400&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
 
   <script>
     // Pick day or night before first paint, so the page never flashes the wrong one.
@@ -31,8 +31,8 @@
       document.documentElement.classList.add('js');
     })();
   </script>
-  <script src="assets/js/main.js?v=3" defer></script>
-  <script src="assets/js/skins.js?v=3" defer></script>
+  <script src="assets/js/main.js?v=4" defer></script>
+  <script src="assets/js/skins.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip" href="#about">Skip to content</a>
@@ -73,25 +73,38 @@
           <button class="name-part" type="button" data-set="day" aria-label="Luca: show the city by day"><span class="name-inner">luca</span></button><span class="name-slash" aria-hidden="true">/</span><button class="name-part" type="button" data-set="night" aria-label="Luna: show the city by night"><span class="name-inner">luna</span></button>
         </h1>
         <nav class="menu" id="menu" aria-label="Sections">
-          <a href="#about" style="--i:0" data-say="who I am">about me</a>
-          <a href="#longevity" style="--i:1" data-say="my biggest creative-mode base">longevity</a>
-          <a href="#atlas" style="--i:2" data-say="all of Longevity from straight above">bird&rsquo;s-eye view</a>
-          <a href="#provincia" style="--i:3" data-say="my next build, going on 2b2t">provincia</a>
-          <a href="#accounts" style="--i:4" data-say="my three accounts, in 3D">accounts</a>
+          <a href="#about" style="--i:0">about me</a>
+          <a href="#longevity" style="--i:1">longevity</a>
+          <a href="#atlas" style="--i:2">bird&rsquo;s-eye view</a>
+          <a href="#provincia" style="--i:3">provincia</a>
+          <a href="#accounts" style="--i:4">accounts</a>
         </nav>
-        <p class="menu-say" id="menuSay" aria-hidden="true"></p>
       </div>
 
       <!-- Right now: Discord status, Spotify song and game.
            data-discord: your Discord user ID (Lanyard, see README). Empty = off.
            data-listenbrainz: your ListenBrainz username, for "Last played". -->
       <aside class="now panel" data-discord="607965500604940300" aria-label="Right now">
-        <p class="now-status" id="presence" hidden><i aria-hidden="true"></i><span class="now-status-text">online</span> on Discord</p>
+        <p class="now-status" id="presence" hidden>
+          <span class="ds" aria-hidden="true">
+            <svg class="ds-logo" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+            <span class="ds-badge"><svg viewBox="0 0 10 10">
+              <mask id="dsIdle"><circle cx="5" cy="5" r="5" fill="#fff"/><circle cx="2.5" cy="2.5" r="3.75" fill="#000"/></mask>
+              <mask id="dsDnd"><circle cx="5" cy="5" r="5" fill="#fff"/><rect x="1.25" y="3.75" width="7.5" height="2.5" rx="1.25" fill="#000"/></mask>
+              <mask id="dsOffline"><circle cx="5" cy="5" r="5" fill="#fff"/><circle cx="5" cy="5" r="2.5" fill="#000"/></mask>
+              <circle class="ds-online" cx="5" cy="5" r="5"/>
+              <circle class="ds-idle" cx="5" cy="5" r="5" mask="url(#dsIdle)"/>
+              <circle class="ds-dnd" cx="5" cy="5" r="5" mask="url(#dsDnd)"/>
+              <circle class="ds-offline" cx="5" cy="5" r="5" mask="url(#dsOffline)"/>
+            </svg></span>
+          </span>
+          <span><b class="now-status-text">Online</b> on Discord</span>
+        </p>
         <div class="np is-loading" id="np" data-listenbrainz="ETOI_LE">
           <a class="np-track" target="_blank" rel="noopener">
             <span class="np-art"><img alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer"></span>
             <span class="np-text">
-              <span class="np-head"><span class="np-label">Listening to</span><span class="np-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-when"></span></span>
+              <span class="np-head"><svg class="np-src" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg><span class="np-label">Listening to</span><span class="np-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="np-when"></span></span>
               <span class="np-title"></span><span class="np-artist"></span>
             </span>
           </a>
@@ -152,7 +165,7 @@
             <figcaption>
               <span class="shot-title">The Isle of Time</span>
               <span class="coords">X 520 &middot; Z &minus;760</span>
-              <p>The clock tower is over 200 blocks tall. Twelve hour isles hang around it on chains, including a sundial, an hourglass, a water clock and a bell.</p>
+              <p>The clock tower is over 200 blocks tall. Twelve isles, one for each hour, hang around it on chains. Among them are a sundial, an hourglass, a water clock and a bell.</p>
             </figcaption>
           </figure>
 
@@ -161,7 +174,7 @@
             <figcaption>
               <span class="shot-title">The Harbour</span>
               <span class="coords">X 331 &middot; Z &minus;260</span>
-              <p>Quays and piers, with sea forts, beacon towers, bell towers and ships.</p>
+              <p>Ships moored along the quays and piers. There are sea forts, beacon towers and bell towers too.</p>
             </figcaption>
           </figure>
 
@@ -199,7 +212,7 @@
       <div class="wrap">
         <div class="head">
           <h2 class="display">Bird&rsquo;s-eye view</h2>
-          <p class="intro">All of Longevity from straight above, one pixel per block. X and Z count from the Core at 0,&nbsp;0. Click a place to find it on the map.</p>
+          <p class="intro">This is all of Longevity from straight above, one pixel per block. X and Z count from the Core at 0,&nbsp;0. Click a place in the list to find it on the map.</p>
         </div>
         <div class="atlas-grid">
           <div class="map panel" id="map">
@@ -263,21 +276,17 @@
             <path class="draw" pathLength="1" style="--d:2.20" d="M108 76L320 20L532 76"/>
             <path class="draw fine" pathLength="1" style="--d:2.45" d="M169.6 68L320 28.3L470.4 68Z"/>
             <text class="frieze" x="320" y="103.5" text-anchor="middle">PROVINCIA</text>
-            <text class="anno" x="566" y="214" text-anchor="middle">six columns</text>
-            <path class="anno-line" d="M530 222q-10 18-24 24"/>
-            <text class="anno" x="86" y="34" text-anchor="middle">pediment</text>
-            <path class="anno-line" d="M120 42q40 22 92 16"/>
             </svg>
-            <figcaption id="templeCap">Just a sketch for now. Screenshots once it&rsquo;s on the server.</figcaption>
+            <figcaption id="templeCap">Only a sketch for now. I&rsquo;ll add screenshots once it&rsquo;s on the server.</figcaption>
           </figure>
 
           <aside class="server panel" id="live" aria-label="2b2t right now">
             <p class="server-label">2b2t right now</p>
             <div class="server-top">
-              <span class="server-icon" aria-hidden="true">2b</span>
+              <span class="server-icon" aria-hidden="true"><img alt="" width="64" height="64" hidden><span>2b</span></span>
               <div class="server-id">
                 <p class="server-name">2b2t.org</p>
-                <p class="server-motd">running since 2010 <span data-age></span></p>
+                <p class="server-motd">Running since 2010</p>
               </div>
               <span class="server-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
             </div>
@@ -285,7 +294,7 @@
               <div><dt>Players online</dt><dd data-live="online">&ndash;</dd></div>
               <div><dt>In the queue</dt><dd data-live="queue">&ndash;</dd></div>
             </dl>
-            <p class="live-src">Live from api.2b2t.vc and mcsrvstat.us</p>
+            <p class="live-src">Updated every minute from api.2b2t.vc and mcsrvstat.us</p>
           </aside>
         </div>
       </div>
@@ -308,8 +317,8 @@
               <h3 class="skin-name sr">Luna_Noctiluca</h3>
               <p class="skin-tags" data-tags></p>
               <p class="skin-links">
-                <a href="https://namemc.com/profile/Luna_Noctiluca" target="_blank" rel="noopener">NameMC<span aria-hidden="true"> &#8599;</span></a>
-                <button type="button" class="copy" data-copy="Luna_Noctiluca">Copy name</button>
+                <a href="https://namemc.com/profile/Luna_Noctiluca" target="_blank" rel="noopener">NameMC<svg class="px-icon i-out" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM5 1h2v1h-2zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z"/></svg></a>
+                <button type="button" class="copy" data-copy="Luna_Noctiluca"><svg class="px-icon i-copy" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM2 1h1v1h-1zM6 1h1v1h-1zM0 2h5v1h-5zM6 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h5v1h-5z"/></svg><svg class="px-icon i-done" viewBox="0 0 7 7" aria-hidden="true"><path d="M6 1h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z"/></svg><span>Copy name</span></button>
               </p>
             </div>
           </article>
@@ -322,8 +331,8 @@
               <h3 class="skin-name sr">Buy_Minecraft</h3>
               <p class="skin-tags" data-tags></p>
               <p class="skin-links">
-                <a href="https://namemc.com/profile/Buy_Minecraft" target="_blank" rel="noopener">NameMC<span aria-hidden="true"> &#8599;</span></a>
-                <button type="button" class="copy" data-copy="Buy_Minecraft">Copy name</button>
+                <a href="https://namemc.com/profile/Buy_Minecraft" target="_blank" rel="noopener">NameMC<svg class="px-icon i-out" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM5 1h2v1h-2zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z"/></svg></a>
+                <button type="button" class="copy" data-copy="Buy_Minecraft"><svg class="px-icon i-copy" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM2 1h1v1h-1zM6 1h1v1h-1zM0 2h5v1h-5zM6 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h5v1h-5z"/></svg><svg class="px-icon i-done" viewBox="0 0 7 7" aria-hidden="true"><path d="M6 1h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z"/></svg><span>Copy name</span></button>
               </p>
             </div>
           </article>
@@ -336,8 +345,8 @@
               <h3 class="skin-name sr">ImNotThatSmall</h3>
               <p class="skin-tags" data-tags></p>
               <p class="skin-links">
-                <a href="https://namemc.com/profile/ImNotThatSmall" target="_blank" rel="noopener">NameMC<span aria-hidden="true"> &#8599;</span></a>
-                <button type="button" class="copy" data-copy="ImNotThatSmall">Copy name</button>
+                <a href="https://namemc.com/profile/ImNotThatSmall" target="_blank" rel="noopener">NameMC<svg class="px-icon i-out" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM5 1h2v1h-2zM4 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z"/></svg></a>
+                <button type="button" class="copy" data-copy="ImNotThatSmall"><svg class="px-icon i-copy" viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h5v1h-5zM2 1h1v1h-1zM6 1h1v1h-1zM0 2h5v1h-5zM6 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM4 4h3v1h-3zM0 5h1v1h-1zM4 5h1v1h-1zM0 6h5v1h-5z"/></svg><svg class="px-icon i-done" viewBox="0 0 7 7" aria-hidden="true"><path d="M6 1h1v1h-1zM5 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1z"/></svg><span>Copy name</span></button>
               </p>
             </div>
           </article>
@@ -350,7 +359,7 @@
       <details class="bugs panel" id="bugs">
         <summary>
           <span class="bugs-title">Bugs found <b data-bug-count>0/8</b></span>
-          <span class="bugs-sub">Eight are hidden on this page. Open for hints.</span>
+          <span class="bugs-sub">I hid eight of them on this page. Open this for hints.</span>
         </summary>
         <ol class="bug-grid" id="bugGrid"></ol>
         <button type="button" class="forget" id="bugForget" hidden>Forget the bugs I found</button>
